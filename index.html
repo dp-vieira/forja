@@ -95,6 +95,7 @@ textarea.f.big{min-height:150px}
 .col{background:var(--panel);border-radius:16px;padding:12px}
 .col h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
 .out{white-space:pre-wrap}
+.mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;margin-bottom:4px}.mic.on{background:var(--rust);color:#fff;border-color:transparent}
 .pick{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:var(--card);cursor:pointer}
 .pick input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gold)}
 .sync{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
@@ -104,6 +105,19 @@ textarea.f.big{min-height:150px}
 details.how{background:var(--panel);border-radius:14px;padding:10px 14px;margin:10px 0}
 details.how summary{cursor:pointer;font-weight:600}
 details.how li{margin:6px 0;font-size:14px}
+
+#mbox{position:absolute;z-index:60;display:none;background:var(--panel,#241e18);border:1px solid var(--gold);border-radius:14px;box-shadow:0 12px 32px #0008;padding:6px;max-height:340px;overflow:auto}
+#mbox .mh{font-size:13px;color:var(--mut);padding:6px 8px}
+#mbox>button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+#mbox>button:hover,#mbox>button:focus-visible{background:#ffffff12}
+#mbox>button span{display:block;font-size:13px;color:var(--mut)}
+#mbox .mrel{display:flex;flex-wrap:wrap;gap:8px;padding:4px 6px 8px}
+#mbox .mrel button{border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;cursor:pointer}
+#mbox .mrel button.contra{border-color:var(--rust)}
+#mbox .mx{color:var(--mut);text-align:center!important;font-size:14px}
+.mlink{display:inline;border:0;background:#d6a24e26;color:var(--gold);border-radius:6px;padding:1px 6px;font:inherit;font-weight:600;cursor:pointer}
+.mlink small{font-weight:400;color:var(--mut);margin-left:6px;font-size:12px}
+.mlink.contra{background:#c0634a2e;color:#e58a6f}
 </style></head><body>
 <div id="toastbox" aria-live="polite"></div>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
@@ -115,15 +129,26 @@ details.how li{margin:6px 0;font-size:14px}
 <script>
 
 'use strict';
-const BOOKS=[{"id": "a-coragem-de-nao-agradar-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de não agradar", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Muros", "s": "branco", "u": "Teleologia de Adler, separação de tarefas, coragem de ouvir um não"}, {"id": "a-coragem-de-ser-feliz-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de ser feliz", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Muros", "s": "branco", "u": "Encorajamento e sentimento de comunidade; base da mentalidade do gestor"}, {"id": "como-chegar-ao-sim-com-voce-mesmo-william-ury", "t": "Como chegar ao sim com você mesmo", "a": "William Ury", "e": "Muros", "s": "branco", "u": "Lidar com as próprias reações antes de negociar"}, {"id": "value-proposition-design-osterwalder-e-colegas", "t": "Value Proposition Design", "a": "Osterwalder e colegas", "e": "1. Pesquisar", "s": "branco", "u": "Mapa de dores, ganhos e tarefas do cliente"}, {"id": "o-caminho-do-cliente", "t": "O caminho do cliente", "a": "", "e": "1. Pesquisar", "s": "branco", "u": "Jornada do cliente até a compra"}, {"id": "venda-a-mente-nao-ao-cliente-jurgen-klaric", "t": "Venda à mente, não ao cliente", "a": "Jürgen Klaric", "e": "1. Pesquisar", "s": "branco", "u": "Motivos de compra (sem a teoria do cérebro reptiliano)"}, {"id": "os-passos-da-venda-raul-candeloro", "t": "Os passos da venda", "a": "Raul Candeloro", "e": "1. Pesquisar", "s": "branco", "u": "Sequência completa da venda no mercado brasileiro"}, {"id": "prospeccao-fanatica-jeb-blount", "t": "Prospecção fanática", "a": "Jeb Blount", "e": "1. Pesquisar", "s": "branco", "u": "Rotina e disciplina para manter o funil cheio"}, {"id": "cold-calling-sucks-armand-farrokh-e-nick-cegelski", "t": "Cold Calling Sucks", "a": "Armand Farrokh e Nick Cegelski", "e": "1. Pesquisar", "s": "amarelo", "u": "Roteiro da ligação fria, com dados da Gong"}, {"id": "spin-selling-neil-rackham", "t": "SPIN Selling", "a": "Neil Rackham", "e": "2. Analisar", "s": "amarelo", "u": "Perguntas de situação, problema, implicação e necessidade"}, {"id": "como-conversar-ailton-amelio-da-silva", "t": "Como conversar", "a": "Ailton Amélio da Silva", "e": "2. Analisar", "s": "amarelo", "u": "Escuta, conexão e leitura do cliente"}, {"id": "o-catalisador-jonah-berger", "t": "O catalisador", "a": "Jonah Berger", "e": "3. Neutralizar", "s": "amarelo", "u": "Tirar as barreiras da mudança em vez de empurrar"}, {"id": "negocie-como-se-sua-vida-dependesse-disso-chris-voss", "t": "Negocie como se sua vida dependesse disso", "a": "Chris Voss", "e": "3. Neutralizar", "s": "branco", "u": "Auditoria de acusações: dizer a objeção antes do cliente"}, {"id": "objecoes-jeb-blount", "t": "Objeções", "a": "Jeb Blount", "e": "3. Neutralizar", "s": "branco", "u": "Tratar a objeção na hora"}, {"id": "livro-dos-maus-argumentos-ali-almossawi", "t": "Livro dos maus argumentos", "a": "Ali Almossawi", "e": "3. Neutralizar", "s": "branco", "u": "Reconhecer e evitar falácias"}, {"id": "argumentacao-jose-luiz-fiorin", "t": "Argumentação", "a": "José Luiz Fiorin", "e": "4. Tecer", "s": "branco", "u": "Perelman e Aristóteles em português; base dos 8 blocos"}, {"id": "a-arte-de-argumentar-antonio-suarez-abreu", "t": "A arte de argumentar", "a": "Antônio Suárez Abreu", "e": "4. Tecer", "s": "branco", "u": "Argumentação prática, unindo razão e emoção"}, {"id": "thank-you-for-arguing-jay-heinrichs", "t": "Thank You for Arguing", "a": "Jay Heinrichs", "e": "4. Tecer", "s": "branco", "u": "Ethos, pathos e logos em conversas reais"}, {"id": "flip-the-script-oren-klaff", "t": "Flip the Script", "a": "Oren Klaff", "e": "4. Tecer", "s": "branco", "u": "O cliente chega sozinho à conclusão; apoia a Virada"}, {"id": "apresentacoes-convincentes-nancy-duarte", "t": "Apresentações convincentes", "a": "Nancy Duarte", "e": "4. Tecer", "s": "branco", "u": "Estrutura narrativa da apresentação"}, {"id": "storybrand-2-0-donald-miller", "t": "Storybrand 2.0", "a": "Donald Miller", "e": "4. Tecer", "s": "branco", "u": "O cliente é o herói, o vendedor é o guia"}, {"id": "redacao-publicitaria-a-pratica-na-pratica-zeca-martins", "t": "Redação publicitária: a prática na prática", "a": "Zeca Martins", "e": "4. Tecer", "s": "branco", "u": "Processo prático de escrever uma peça"}, {"id": "redacao-publicitaria-joao-anzanello-carrascoza", "t": "Redação publicitária", "a": "João Anzanello Carrascoza", "e": "4. Tecer", "s": "branco", "u": "Discurso deliberativo de Aristóteles aplicado ao anúncio"}, {"id": "como-escrever-uma-copy-que-vende-ray-edwards", "t": "Como escrever uma copy que vende", "a": "Ray Edwards", "e": "4. Tecer", "s": "branco", "u": "Estrutura de texto de venda para roteiro e página"}, {"id": "copywriting-persuasivo-andy-maslen", "t": "Copywriting persuasivo", "a": "Andy Maslen", "e": "4. Tecer", "s": "branco", "u": "Escrever para o leitor e suas emoções"}, {"id": "arsenal-de-copywriting", "t": "Arsenal de copywriting", "a": "", "e": "4. Tecer", "s": "branco", "u": "Modelos e fórmulas de texto de venda para os kits"}, {"id": "brevidade-inteligente-vandehei-allen-e-schwartz", "t": "Brevidade inteligente", "a": "VandeHei, Allen e Schwartz", "e": "4. Tecer", "s": "branco", "u": "Mensagens curtas para WhatsApp e roteiros"}, {"id": "o-guia-da-redacao-nota-1000-profinho", "t": "O guia da redação nota 1000", "a": "Profinho", "e": "4. Tecer", "s": "branco", "u": "Tese, argumento e conclusão; didática passo a passo"}, {"id": "as-armas-da-persuasao-robert-cialdini", "t": "As armas da persuasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "verde", "u": "Os princípios da influência"}, {"id": "sim-50-segredos-da-ciencia-da-persuasao-cialdini-e-colegas", "t": "Sim! 50 segredos da ciência da persuasão", "a": "Cialdini e colegas", "e": "5. Embutir", "s": "amarelo", "u": "Pequenas mudanças de mensagem testadas em estudos"}, {"id": "pre-suasao-robert-cialdini", "t": "Pré-suasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "amarelo", "u": "Preparar a atenção antes da mensagem"}, {"id": "storynomics-robert-mckee", "t": "Storynomics", "a": "Robert McKee", "e": "5. Embutir", "s": "branco", "u": "História como ferramenta de venda"}, {"id": "sell-with-a-story-paul-smith", "t": "Sell with a Story", "a": "Paul Smith", "e": "5. Embutir", "s": "branco", "u": "As histórias que o vendedor deve ter prontas; base da Prova espelho"}, {"id": "ofertas-de-us-100-milhoes-alex-hormozi", "t": "Ofertas de US$ 100 milhões", "a": "Alex Hormozi", "e": "6. Solucionar", "s": "branco", "u": "Oferta irresistível, bônus, garantia e escada de valor"}, {"id": "negociacao-peter-sander", "t": "Negociação", "a": "Peter Sander", "e": "6. Solucionar", "s": "branco", "u": "Fechamento, concessões e condições"}, {"id": "vendas-virtuais-jeb-blount", "t": "Vendas virtuais", "a": "Jeb Blount", "e": "6. Solucionar", "s": "branco", "u": "Fechar por vídeo, telefone e WhatsApp"}, {"id": "a-loja-que-vende-dino-gueno", "t": "A loja que vende", "a": "Dino Gueno", "e": "6. Solucionar", "s": "branco", "u": "Venda no ponto físico do varejo"}, {"id": "como-chegar-ao-sim-fisher-ury-e-patton", "t": "Como chegar ao sim", "a": "Fisher, Ury e Patton", "e": "Prumo", "s": "amarelo", "u": "Negociar por interesses, não por posições"}, {"id": "pensar-em-apostas-annie-duke", "t": "Pensar em apostas", "a": "Annie Duke", "e": "Prumo", "s": "amarelo", "u": "Decidir sob incerteza"}, {"id": "pitch-anything-oren-klaff", "t": "Pitch Anything", "a": "Oren Klaff", "e": "Prumo", "s": "branco", "u": "Controle de enquadramento e status (sem o 'cérebro de crocodilo')"}, {"id": "jogos-de-poder-henrik-fexeus", "t": "Jogos de poder", "a": "Henrik Fexeus", "e": "Prumo", "s": "branco", "u": "Dinâmicas de status na conversa"}, {"id": "pensando-em-sistemas-donella-meadows", "t": "Pensando em sistemas", "a": "Donella Meadows", "e": "Prumo", "s": "branco", "u": "Gargalos e ciclos do processo de venda"}, {"id": "contagio-jonah-berger", "t": "Contágio", "a": "Jonah Berger", "e": "7. Multiplicar", "s": "amarelo", "u": "Os 6 princípios do boca a boca"}, {"id": "maquina-de-indicacoes-john-jantsch", "t": "Máquina de indicações", "a": "John Jantsch", "e": "7. Multiplicar", "s": "branco", "u": "Sistema de indicação contínua"}, {"id": "criando-clientes-vendedores-noll", "t": "Criando clientes vendedores", "a": "Noll", "e": "7. Multiplicar", "s": "branco", "u": "Clientes satisfeitos viram promotores"}, {"id": "customer-success-steinman-murphy-e-mehta", "t": "Customer Success", "a": "Steinman, Murphy e Mehta", "e": "Reparador de brechas", "s": "branco", "u": "Retenção e expansão"}, {"id": "customer-success-hiram-b-damn", "t": "Customer Success", "a": "Hiram B. Damn", "e": "Reparador de brechas", "s": "branco", "u": "Sucesso do cliente"}, {"id": "gestao-do-relacionamento-e-customer-experience-roberto-madru", "t": "Gestão do relacionamento e customer experience", "a": "Roberto Madruga", "e": "Reparador de brechas", "s": "branco", "u": "Relacionamento e experiência no pós-venda"}, {"id": "leads-de-us-100-milhoes-alex-hormozi", "t": "Leads de US$ 100 milhões", "a": "Alex Hormozi", "e": "7. Multiplicar", "s": "branco", "u": "Gerar e reativar contatos"}, {"id": "demanda-infinita", "t": "Demanda infinita", "a": "", "e": "7. Multiplicar", "s": "branco", "u": "Gerar demanda contínua para o funil"}, {"id": "segredos-do-trafego-russell-brunson", "t": "Segredos do tráfego", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Atrair clientes para o funil"}, {"id": "segredos-ponto-com-russell-brunson", "t": "Segredos ponto com", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Funis e escada de valor"}, {"id": "segredos-dos-experts-russell-brunson", "t": "Segredos dos experts", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Vender conhecimento e criar autoridade"}, {"id": "ouse-ser-diferente-pedro-superti", "t": "Ouse ser diferente", "a": "Pedro Superti", "e": "7. Multiplicar", "s": "branco", "u": "Diferenciação da oferta"}, {"id": "treinamento-e-desenvolvimento-roberto-madruga", "t": "Treinamento e desenvolvimento", "a": "Roberto Madruga", "e": "Neemias", "s": "branco", "u": "Desenho das aulas e da trilha"}, {"id": "as-vantagens-da-ia-jeb-blount-e-anthony-iannarino", "t": "As vantagens da IA", "a": "Jeb Blount e Anthony Iannarino", "e": "Neemias", "s": "branco", "u": "IA na venda e nos kits"}, {"id": "gestao-de-vendas-5a-ed-fgv-management", "t": "Gestão de vendas (5ª ed.)", "a": "FGV Management", "e": "Neemias", "s": "amarelo", "u": "Base acadêmica da gestão comercial"}, {"id": "resolucao-de-conflitos-ury-brett-e-goldberg", "t": "Resolução de conflitos", "a": "Ury, Brett e Goldberg", "e": "Reparador de brechas", "s": "amarelo", "u": "Conflitos na equipe e com clientes"}, {"id": "the-sales-acceleration-formula-mark-roberge", "t": "The Sales Acceleration Formula", "a": "Mark Roberge", "e": "Neemias", "s": "amarelo", "u": "Contratar e treinar com dados"}, {"id": "o-crm-no-contexto-da-ciencia-do-consumo", "t": "O CRM no contexto da ciência do consumo", "a": "", "e": "Neemias", "s": "amarelo", "u": "CRM com base no comportamento do consumidor"}, {"id": "the-sales-enablement-playbook-cory-bray-e-hilmon-sorey", "t": "The Sales Enablement Playbook", "a": "Cory Bray e Hilmon Sorey", "e": "Neemias", "s": "branco", "u": "Integração e treinamento contínuo da equipe"}, {"id": "gestao-de-vendas-5-0-claudio-tomanini", "t": "Gestão de vendas 5.0", "a": "Claudio Tomanini", "e": "Neemias", "s": "branco", "u": "Gestão comercial atual"}, {"id": "tecnicas-de-vendas-serie-cademp-fgv", "t": "Técnicas de vendas", "a": "Série Cademp, FGV", "e": "Neemias", "s": "branco", "u": "Fundamentos do processo de venda"}, {"id": "os-30-maiores-desafios-de-vendas-candeloro-e-jungton", "t": "Os 30 maiores desafios de vendas", "a": "Candeloro e Jungton", "e": "Neemias", "s": "branco", "u": "Problemas da equipe e soluções"}, {"id": "crm-no-varejo", "t": "CRM no varejo", "a": "", "e": "Neemias", "s": "branco", "u": "CRM aplicado à loja"}, {"id": "business-model-generation-osterwalder-e-pigneur", "t": "Business Model Generation", "a": "Osterwalder e Pigneur", "e": "Seu negócio", "s": "branco", "u": "Modelo de negócio do método"}, {"id": "plano-de-negocios-com-canvas-jose-dornelas", "t": "Plano de negócios com Canvas", "a": "José Dornelas", "e": "Seu negócio", "s": "branco", "u": "Plano de negócio do método"}, {"id": "a-mente-vencendo-o-humor-dennis-greenberger-e-christine-padesky", "t": "A mente vencendo o humor", "a": "Dennis Greenberger e Christine Padesky", "e": "Muros", "s": "verde", "u": "Terapia cognitiva na prática: identificar e mudar pensamentos que travam o vendedor"}, {"id": "motivacao-3-0-daniel-h-pink", "t": "Motivação 3.0", "a": "Daniel H. Pink", "e": "Muros", "s": "amarelo", "u": "Autonomia, domínio e propósito"}, {"id": "ideias-que-colam-chip-heath-e-dan-heath", "t": "Ideias que colam", "a": "Chip Heath e Dan Heath", "e": "4. Tecer", "s": "amarelo", "u": "Mensagens simples, concretas e com história"}, {"id": "a-arte-da-estrategia-avinash-dixit-e-barry-nalebuff", "t": "A arte da estratégia", "a": "Avinash Dixit e Barry Nalebuff", "e": "Prumo", "s": "amarelo", "u": "Teoria dos jogos aplicada: prever o próximo movimento"}, {"id": "genio-da-negociacao-deepak-malhotra-e-max-bazerman", "t": "Gênio da negociação", "a": "Deepak Malhotra e Max Bazerman", "e": "Prumo", "s": "amarelo", "u": "Negociação com base em pesquisa: interesses, ancoragem e impasses"}];
+const BOOKS=[{"id": "a-coragem-de-nao-agradar-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de não agradar", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Mentalidade", "s": "branco", "u": "Teleologia de Adler, separação de tarefas, coragem de ouvir um não"}, {"id": "a-coragem-de-ser-feliz-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de ser feliz", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Mentalidade", "s": "branco", "u": "Encorajamento e sentimento de comunidade; base da mentalidade do gestor"}, {"id": "como-chegar-ao-sim-com-voce-mesmo-william-ury", "t": "Como chegar ao sim com você mesmo", "a": "William Ury", "e": "Mentalidade", "s": "branco", "u": "Lidar com as próprias reações antes de negociar"}, {"id": "value-proposition-design-osterwalder-e-colegas", "t": "Value Proposition Design", "a": "Osterwalder e colegas", "e": "1. Pesquisar", "s": "branco", "u": "Mapa de dores, ganhos e tarefas do cliente"}, {"id": "o-caminho-do-cliente", "t": "O caminho do cliente", "a": "", "e": "1. Pesquisar", "s": "branco", "u": "Jornada do cliente até a compra"}, {"id": "venda-a-mente-nao-ao-cliente-jurgen-klaric", "t": "Venda à mente, não ao cliente", "a": "Jürgen Klaric", "e": "1. Pesquisar", "s": "branco", "u": "Motivos de compra (sem a teoria do cérebro reptiliano)"}, {"id": "os-passos-da-venda-raul-candeloro", "t": "Os passos da venda", "a": "Raul Candeloro", "e": "1. Pesquisar", "s": "branco", "u": "Sequência completa da venda no mercado brasileiro"}, {"id": "prospeccao-fanatica-jeb-blount", "t": "Prospecção fanática", "a": "Jeb Blount", "e": "1. Pesquisar", "s": "branco", "u": "Rotina e disciplina para manter o funil cheio"}, {"id": "cold-calling-sucks-armand-farrokh-e-nick-cegelski", "t": "Cold Calling Sucks", "a": "Armand Farrokh e Nick Cegelski", "e": "1. Pesquisar", "s": "amarelo", "u": "Roteiro da ligação fria, com dados da Gong"}, {"id": "spin-selling-neil-rackham", "t": "SPIN Selling", "a": "Neil Rackham", "e": "2. Analisar", "s": "amarelo", "u": "Perguntas de situação, problema, implicação e necessidade"}, {"id": "como-conversar-ailton-amelio-da-silva", "t": "Como conversar", "a": "Ailton Amélio da Silva", "e": "2. Analisar", "s": "amarelo", "u": "Escuta, conexão e leitura do cliente"}, {"id": "o-catalisador-jonah-berger", "t": "O catalisador", "a": "Jonah Berger", "e": "3. Neutralizar", "s": "amarelo", "u": "Tirar as barreiras da mudança em vez de empurrar"}, {"id": "negocie-como-se-sua-vida-dependesse-disso-chris-voss", "t": "Negocie como se sua vida dependesse disso", "a": "Chris Voss", "e": "3. Neutralizar", "s": "branco", "u": "Auditoria de acusações: dizer a objeção antes do cliente"}, {"id": "objecoes-jeb-blount", "t": "Objeções", "a": "Jeb Blount", "e": "3. Neutralizar", "s": "branco", "u": "Tratar a objeção na hora"}, {"id": "livro-dos-maus-argumentos-ali-almossawi", "t": "Livro dos maus argumentos", "a": "Ali Almossawi", "e": "3. Neutralizar", "s": "branco", "u": "Reconhecer e evitar falácias"}, {"id": "argumentacao-jose-luiz-fiorin", "t": "Argumentação", "a": "José Luiz Fiorin", "e": "4. Tecer", "s": "branco", "u": "Perelman e Aristóteles em português; base dos 8 blocos"}, {"id": "a-arte-de-argumentar-antonio-suarez-abreu", "t": "A arte de argumentar", "a": "Antônio Suárez Abreu", "e": "4. Tecer", "s": "branco", "u": "Argumentação prática, unindo razão e emoção"}, {"id": "thank-you-for-arguing-jay-heinrichs", "t": "Thank You for Arguing", "a": "Jay Heinrichs", "e": "4. Tecer", "s": "branco", "u": "Ethos, pathos e logos em conversas reais"}, {"id": "flip-the-script-oren-klaff", "t": "Flip the Script", "a": "Oren Klaff", "e": "4. Tecer", "s": "branco", "u": "O cliente chega sozinho à conclusão; apoia a Virada"}, {"id": "apresentacoes-convincentes-nancy-duarte", "t": "Apresentações convincentes", "a": "Nancy Duarte", "e": "4. Tecer", "s": "branco", "u": "Estrutura narrativa da apresentação"}, {"id": "storybrand-2-0-donald-miller", "t": "Storybrand 2.0", "a": "Donald Miller", "e": "4. Tecer", "s": "branco", "u": "O cliente é o herói, o vendedor é o guia"}, {"id": "redacao-publicitaria-a-pratica-na-pratica-zeca-martins", "t": "Redação publicitária: a prática na prática", "a": "Zeca Martins", "e": "4. Tecer", "s": "branco", "u": "Processo prático de escrever uma peça"}, {"id": "redacao-publicitaria-joao-anzanello-carrascoza", "t": "Redação publicitária", "a": "João Anzanello Carrascoza", "e": "4. Tecer", "s": "branco", "u": "Discurso deliberativo de Aristóteles aplicado ao anúncio"}, {"id": "como-escrever-uma-copy-que-vende-ray-edwards", "t": "Como escrever uma copy que vende", "a": "Ray Edwards", "e": "4. Tecer", "s": "branco", "u": "Estrutura de texto de venda para roteiro e página"}, {"id": "copywriting-persuasivo-andy-maslen", "t": "Copywriting persuasivo", "a": "Andy Maslen", "e": "4. Tecer", "s": "branco", "u": "Escrever para o leitor e suas emoções"}, {"id": "arsenal-de-copywriting", "t": "Arsenal de copywriting", "a": "", "e": "4. Tecer", "s": "branco", "u": "Modelos e fórmulas de texto de venda para os kits"}, {"id": "brevidade-inteligente-vandehei-allen-e-schwartz", "t": "Brevidade inteligente", "a": "VandeHei, Allen e Schwartz", "e": "4. Tecer", "s": "branco", "u": "Mensagens curtas para WhatsApp e roteiros"}, {"id": "o-guia-da-redacao-nota-1000-profinho", "t": "O guia da redação nota 1000", "a": "Profinho", "e": "4. Tecer", "s": "branco", "u": "Tese, argumento e conclusão; didática passo a passo"}, {"id": "as-armas-da-persuasao-robert-cialdini", "t": "As armas da persuasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "verde", "u": "Os princípios da influência"}, {"id": "sim-50-segredos-da-ciencia-da-persuasao-cialdini-e-colegas", "t": "Sim! 50 segredos da ciência da persuasão", "a": "Cialdini e colegas", "e": "5. Embutir", "s": "amarelo", "u": "Pequenas mudanças de mensagem testadas em estudos"}, {"id": "pre-suasao-robert-cialdini", "t": "Pré-suasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "amarelo", "u": "Preparar a atenção antes da mensagem"}, {"id": "storynomics-robert-mckee", "t": "Storynomics", "a": "Robert McKee", "e": "5. Embutir", "s": "branco", "u": "História como ferramenta de venda"}, {"id": "sell-with-a-story-paul-smith", "t": "Sell with a Story", "a": "Paul Smith", "e": "5. Embutir", "s": "branco", "u": "As histórias que o vendedor deve ter prontas; base da Prova espelho"}, {"id": "ofertas-de-us-100-milhoes-alex-hormozi", "t": "Ofertas de US$ 100 milhões", "a": "Alex Hormozi", "e": "6. Solucionar", "s": "branco", "u": "Oferta irresistível, bônus, garantia e escada de valor"}, {"id": "negociacao-peter-sander", "t": "Negociação", "a": "Peter Sander", "e": "6. Solucionar", "s": "branco", "u": "Fechamento, concessões e condições"}, {"id": "vendas-virtuais-jeb-blount", "t": "Vendas virtuais", "a": "Jeb Blount", "e": "6. Solucionar", "s": "branco", "u": "Fechar por vídeo, telefone e WhatsApp"}, {"id": "a-loja-que-vende-dino-gueno", "t": "A loja que vende", "a": "Dino Gueno", "e": "6. Solucionar", "s": "branco", "u": "Venda no ponto físico do varejo"}, {"id": "como-chegar-ao-sim-fisher-ury-e-patton", "t": "Como chegar ao sim", "a": "Fisher, Ury e Patton", "e": "Estratégia", "s": "amarelo", "u": "Negociar por interesses, não por posições"}, {"id": "pensar-em-apostas-annie-duke", "t": "Pensar em apostas", "a": "Annie Duke", "e": "Estratégia", "s": "amarelo", "u": "Decidir sob incerteza"}, {"id": "pitch-anything-oren-klaff", "t": "Pitch Anything", "a": "Oren Klaff", "e": "Estratégia", "s": "branco", "u": "Controle de enquadramento e status (sem o 'cérebro de crocodilo')"}, {"id": "jogos-de-poder-henrik-fexeus", "t": "Jogos de poder", "a": "Henrik Fexeus", "e": "Estratégia", "s": "branco", "u": "Dinâmicas de status na conversa"}, {"id": "pensando-em-sistemas-donella-meadows", "t": "Pensando em sistemas", "a": "Donella Meadows", "e": "Estratégia", "s": "branco", "u": "Gargalos e ciclos do processo de venda"}, {"id": "contagio-jonah-berger", "t": "Contágio", "a": "Jonah Berger", "e": "7. Multiplicar", "s": "amarelo", "u": "Os 6 princípios do boca a boca"}, {"id": "maquina-de-indicacoes-john-jantsch", "t": "Máquina de indicações", "a": "John Jantsch", "e": "7. Multiplicar", "s": "branco", "u": "Sistema de indicação contínua"}, {"id": "criando-clientes-vendedores-noll", "t": "Criando clientes vendedores", "a": "Noll", "e": "7. Multiplicar", "s": "branco", "u": "Clientes satisfeitos viram promotores"}, {"id": "customer-success-steinman-murphy-e-mehta", "t": "Customer Success", "a": "Steinman, Murphy e Mehta", "e": "Recuperação", "s": "branco", "u": "Retenção e expansão"}, {"id": "customer-success-hiram-b-damn", "t": "Customer Success", "a": "Hiram B. Damn", "e": "Recuperação", "s": "branco", "u": "Sucesso do cliente"}, {"id": "gestao-do-relacionamento-e-customer-experience-roberto-madru", "t": "Gestão do relacionamento e customer experience", "a": "Roberto Madruga", "e": "Recuperação", "s": "branco", "u": "Relacionamento e experiência no pós-venda"}, {"id": "leads-de-us-100-milhoes-alex-hormozi", "t": "Leads de US$ 100 milhões", "a": "Alex Hormozi", "e": "7. Multiplicar", "s": "branco", "u": "Gerar e reativar contatos"}, {"id": "demanda-infinita", "t": "Demanda infinita", "a": "", "e": "7. Multiplicar", "s": "branco", "u": "Gerar demanda contínua para o funil"}, {"id": "segredos-do-trafego-russell-brunson", "t": "Segredos do tráfego", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Atrair clientes para o funil"}, {"id": "segredos-ponto-com-russell-brunson", "t": "Segredos ponto com", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Funis e escada de valor"}, {"id": "segredos-dos-experts-russell-brunson", "t": "Segredos dos experts", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Vender conhecimento e criar autoridade"}, {"id": "ouse-ser-diferente-pedro-superti", "t": "Ouse ser diferente", "a": "Pedro Superti", "e": "7. Multiplicar", "s": "branco", "u": "Diferenciação da oferta"}, {"id": "treinamento-e-desenvolvimento-roberto-madruga", "t": "Treinamento e desenvolvimento", "a": "Roberto Madruga", "e": "Liderança", "s": "branco", "u": "Desenho das aulas e da trilha"}, {"id": "as-vantagens-da-ia-jeb-blount-e-anthony-iannarino", "t": "As vantagens da IA", "a": "Jeb Blount e Anthony Iannarino", "e": "Liderança", "s": "branco", "u": "IA na venda e nos kits"}, {"id": "gestao-de-vendas-5a-ed-fgv-management", "t": "Gestão de vendas (5ª ed.)", "a": "FGV Management", "e": "Liderança", "s": "amarelo", "u": "Base acadêmica da gestão comercial"}, {"id": "resolucao-de-conflitos-ury-brett-e-goldberg", "t": "Resolução de conflitos", "a": "Ury, Brett e Goldberg", "e": "Recuperação", "s": "amarelo", "u": "Conflitos na equipe e com clientes"}, {"id": "the-sales-acceleration-formula-mark-roberge", "t": "The Sales Acceleration Formula", "a": "Mark Roberge", "e": "Liderança", "s": "amarelo", "u": "Contratar e treinar com dados"}, {"id": "o-crm-no-contexto-da-ciencia-do-consumo", "t": "O CRM no contexto da ciência do consumo", "a": "", "e": "Liderança", "s": "amarelo", "u": "CRM com base no comportamento do consumidor"}, {"id": "the-sales-enablement-playbook-cory-bray-e-hilmon-sorey", "t": "The Sales Enablement Playbook", "a": "Cory Bray e Hilmon Sorey", "e": "Liderança", "s": "branco", "u": "Integração e treinamento contínuo da equipe"}, {"id": "gestao-de-vendas-5-0-claudio-tomanini", "t": "Gestão de vendas 5.0", "a": "Claudio Tomanini", "e": "Liderança", "s": "branco", "u": "Gestão comercial atual"}, {"id": "tecnicas-de-vendas-serie-cademp-fgv", "t": "Técnicas de vendas", "a": "Série Cademp, FGV", "e": "Liderança", "s": "branco", "u": "Fundamentos do processo de venda"}, {"id": "os-30-maiores-desafios-de-vendas-candeloro-e-jungton", "t": "Os 30 maiores desafios de vendas", "a": "Candeloro e Jungton", "e": "Liderança", "s": "branco", "u": "Problemas da equipe e soluções"}, {"id": "crm-no-varejo", "t": "CRM no varejo", "a": "", "e": "Liderança", "s": "branco", "u": "CRM aplicado à loja"}, {"id": "business-model-generation-osterwalder-e-pigneur", "t": "Business Model Generation", "a": "Osterwalder e Pigneur", "e": "Seu negócio", "s": "branco", "u": "Modelo de negócio do método"}, {"id": "plano-de-negocios-com-canvas-jose-dornelas", "t": "Plano de negócios com Canvas", "a": "José Dornelas", "e": "Seu negócio", "s": "branco", "u": "Plano de negócio do método"}, {"id": "a-mente-vencendo-o-humor-dennis-greenberger-e-christine-padesky", "t": "A mente vencendo o humor", "a": "Dennis Greenberger e Christine Padesky", "e": "Mentalidade", "s": "verde", "u": "Ferramentas práticas para identificar e mudar pensamentos que travam o vendedor: autoconfiança e preparação mental"}, {"id": "motivacao-3-0-daniel-h-pink", "t": "Motivação 3.0", "a": "Daniel H. Pink", "e": "Mentalidade", "s": "amarelo", "u": "Autonomia, domínio e propósito"}, {"id": "ideias-que-colam-chip-heath-e-dan-heath", "t": "Ideias que colam", "a": "Chip Heath e Dan Heath", "e": "4. Tecer", "s": "amarelo", "u": "Mensagens simples, concretas e com história"}, {"id": "a-arte-da-estrategia-avinash-dixit-e-barry-nalebuff", "t": "A arte da estratégia", "a": "Avinash Dixit e Barry Nalebuff", "e": "Estratégia", "s": "amarelo", "u": "Teoria dos jogos aplicada: prever o próximo movimento"}, {"id": "genio-da-negociacao-deepak-malhotra-e-max-bazerman", "t": "Gênio da negociação", "a": "Deepak Malhotra e Max Bazerman", "e": "Estratégia", "s": "amarelo", "u": "Negociação com base em pesquisa: interesses, ancoragem e impasses"}];
 /* ================= A FORJA ================= */
 const SC='sete-colunas';
-const PARTES=["Fundamento","Muros","1. Pesquisar","2. Analisar","3. Neutralizar","4. Tecer","5. Embutir","6. Solucionar","7. Multiplicar","Prumo","Reparador de brechas","Neemias","Seu negócio"];
+const PARTES=["Base","Preparação","Mentalidade","1. Pesquisar","2. Analisar","3. Neutralizar","4. Tecer","5. Embutir","6. Solucionar","7. Multiplicar","Estratégia","Recuperação","Liderança","Seu negócio"];
+const LETRAS=["B · Buscar entender","A · Antecipar","S · Sustentar a proposta","E · Encaminhar e expandir"];
 const BLOCOS=["Espelho","Custo","Virada","Mecanismo","Prova espelho","Pré-objeção","Oferta","Decisão"];
-const HUE={"Fundamento":"#8b7d6b","Muros":"#7d8f5a","1. Pesquisar":"#a5824f","2. Analisar":"#6f8a7a","3. Neutralizar":"#c08a3e","4. Tecer":"#8a6a4f","5. Embutir":"#b0703f","6. Solucionar":"#d1a54a","7. Multiplicar":"#5f7a43","Prumo":"#9a4b3c","Reparador de brechas":"#b5654a","Neemias":"#7a5a48","Seu negócio":"#c2a27a"};
+const HUE={"Base":"#8b7d6b","Preparação":"#a89273","Mentalidade":"#7d8f5a","1. Pesquisar":"#a5824f","2. Analisar":"#6f8a7a","3. Neutralizar":"#c08a3e","4. Tecer":"#8a6a4f","5. Embutir":"#b0703f","6. Solucionar":"#d1a54a","7. Multiplicar":"#5f7a43","Estratégia":"#9a4b3c","Recuperação":"#b5654a","Liderança":"#7a5a48","Seu negócio":"#c2a27a","B · Buscar entender":"#a5824f","A · Antecipar":"#c08a3e","S · Sustentar a proposta":"#8a6a4f","E · Encaminhar e expandir":"#5f7a43"};
 const PAL=["#c27a3a","#7d8f5a","#6f8a7a","#b5654a","#d1a54a","#8f9a6a","#9a4b3c","#a5824f","#5f7a43","#8a6a4f"];
-const OLD2NEW={"Mentalidade":"Muros","0 Pesquisar":"1. Pesquisar","Rota ANTES e prospecção":"1. Pesquisar","Analisar":"2. Analisar","Neutralizar":"3. Neutralizar","Tecer":"4. Tecer","Embutir":"5. Embutir","Solucionar":"6. Solucionar","Multiplicar":"7. Multiplicar","Estratégia":"Prumo","Ensinar":"Neemias","Gestão da equipe":"Neemias","Seu negócio":"Seu negócio"};
-const TIPOS=[["conceito","Conceito"],["ideia","Ideia"],["citacao","Citação curta"],["dado","Dado ou estudo"],["acao","Ação"],["duvida","Dúvida"],["recorda","Recordação"]];
+const OLD2NEW={"Mentalidade":"Mentalidade","0 Pesquisar":"1. Pesquisar","Rota ANTES e prospecção":"1. Pesquisar","Analisar":"2. Analisar","Neutralizar":"3. Neutralizar","Tecer":"4. Tecer","Embutir":"5. Embutir","Solucionar":"6. Solucionar","Multiplicar":"7. Multiplicar","Estratégia":"Estratégia","Ensinar":"Liderança","Gestão da equipe":"Liderança","Seu negócio":"Seu negócio"};
+const TIPOS=[["conceito","Conceito"],["ideia","Insight"],["super","Super insight"],["ensino","Para o público"],["acao","Ação"],["citacao","Citação curta"],["dado","Dado ou estudo"],["duvida","Dúvida"],["recorda","Recordação"]];
+const TIPO_HELP={
+ conceito:['Um termo ou ideia-chave do livro, explicado com as suas palavras. Use quando aprender algo que tem nome.','Termo: Inoculação. Com minhas palavras: falar de uma objeção fraca antes, já com a resposta, deixa o cliente mais firme contra a objeção forte. Como uma vacina.'],
+ ideia:['Algo que você percebeu lendo e pode usar. Mais prático que um conceito.','Quando eu falo do preço antes do cliente perguntar, a conversa fica mais leve e ele não se assusta no fim.'],
+ super:['Uma ideia sua que junta dois ou mais livros. É onde nasce o seu conteúdo autoral.','Pré-suasão (Cialdini) + inoculação: preparar o terreno e já vacinar contra a objeção no mesmo bloco da apresentação.'],
+ ensino:['Como você explicaria isso ao seu público, com uma comparação do dia a dia. Explicar para alguém é uma das formas mais fortes de aprender.','Responder a objeção antes é como o médico avisar que a injeção arde um pouco: quando arde, o paciente já esperava e não se assusta.'],
+ acao:['Algo que você vai fazer, com quando e onde. É o que transforma leitura em resultado.','O que: abrir a conversa com a pré-objeção de preço. Quando: na conversa de quinta, depois das perguntas.'],
+ citacao:['Uma frase curta do autor que vale guardar como está. Use pouco: o que fixa é escrever com suas palavras.','“O que vem antes da mensagem muda como ela é recebida.” Por que importa: a venda começa antes da proposta.'],
+ dado:['Um número ou estudo que prova algo. Anote a fonte para poder citar.','Meta-análise de Banas e Rains (2010): responder antes deixa a pessoa mais resistente à persuasão contrária.'],
+ duvida:['O que não ficou claro. Vira pergunta para reler, pesquisar ou perguntar a alguém.','Qual é a diferença entre pré-suasão e simples aquecimento da conversa?'],
+ recorda:['O que você lembrou depois de fechar o livro. Vem do Modo leitura.','']};
 const ST=[["fazer","A fazer"],["testando","Testando"],["feito","Virou prática"],["descartado","Descartado"]];
 const FORMATOS={
  aula:["Aula","Objetivo, explicação, exemplo e exercício"],kit:["Kit prático","Teoria, exemplo, ficha e checklist"],roteiro:["Roteiro de conversa","Falas e perguntas na ordem"],
@@ -137,9 +162,23 @@ const MODELOS={
  estudo:{nome:"Estudo",grupos:[{nome:"Assuntos",itens:["Assunto 1","Assunto 2"]}],formatos:["resumo","flash","mapa","explicar"]},
  vida:{nome:"Vida e hábitos",grupos:[{nome:"Áreas",itens:["Espiritual","Família","Saúde","Finanças","Trabalho"]}],formatos:["plano","habito","resumo"]},
  branco:{nome:"Em branco",grupos:[],formatos:["resumo","explicar","post"]}};
-const TEMA_SC={id:SC,nome:"Método Sete Colunas",cor:"#c27a3a",modelo:"curso",selo:true,
- desc:"Método de vendas 1 a 1 em que a apresentação responde às objeções antes que elas apareçam. Arquitetura: fundamento (a ciência), muros (mentalidade e domínio próprio), sete colunas da venda (Pesquisar, Analisar, Neutralizar, Tecer, Embutir, Solucionar, Multiplicar), prumo (estratégia), reparador de brechas (recuperação de vendas e clientes) e Neemias (gestão e ensino da equipe). Vocabulário em português: interessado em vez de lead, conversa de venda em vez de call, retorno em vez de follow-up.",
- grupos:[{nome:"Partes da casa",itens:PARTES},{nome:"Blocos da apresentação",itens:BLOCOS}],formatos:["aula","kit","roteiro","post","palestra","ebook"],at:0,up:0};
+const TEMA_SC={id:SC,nome:"Método B.A.S.E.",cor:"#c27a3a",modelo:"curso",selo:true,
+ desc:"Método B.A.S.E., da Escola Base de Vendas: vendas 1 a 1 em que a apresentação responde às objeções antes que elas apareçam. B, buscar entender (1 Pesquisar: conhecer o cenário; 2 Analisar: entender as regras do jogo, quem decide, orçamento, prazo, o que pode e o que não pode). A, antecipar (3 Neutralizar: prever os cenários e responder cada dúvida antes). S, sustentar a proposta (4 Tecer: apresentação em 8 blocos; 5 Embutir: provas na fala). E, encaminhar e expandir (6 Solucionar: oferta e decisão; 7 Multiplicar: pós-venda e indicação). Apoios: base (conhecer o cliente e a ciência), preparação (pré-suasão: o que o cliente pensa antes da proposta), mentalidade (autoconfiança e preparação mental), estratégia (teoria dos jogos e pré-mortem), recuperação de vendas e clientes, liderança e ensino da equipe. As alegorias (casa, árvore, enxadrista, médico, guerra, rastreador) são formas de explicar o mesmo método. Vocabulário em português: interessado em vez de lead, conversa de venda em vez de call, retorno em vez de follow-up.",
+ grupos:[{nome:"Partes do método",itens:PARTES},{nome:"Letras do B.A.S.E.",itens:LETRAS},{nome:"Blocos da apresentação",itens:BLOCOS}],formatos:["aula","kit","roteiro","post","palestra","ebook"],at:0,up:0};
+const MIG={"Reparador de brechas":"Recuperação","Reparo de rachaduras":"Recuperação","Neemias":"Liderança","Telhado":"Liderança","Fundamento":"Base","Sapatas":"Preparação","Muros":"Mentalidade","Prumo":"Estratégia"};
+function migrate(){const now=Date.now();
+  for(const b of S.livros)if(MIG[b.e]){b.e=MIG[b.e];b.up=now}
+  for(const n of S.notas){if(!n.dest)continue;const nd=n.dest.map(x=>{const i=x.indexOf('|');if(i<0)return x;const it=x.slice(i+1);return MIG[it]?x.slice(0,i+1)+MIG[it]:x});if(nd.join()!==n.dest.join()){n.dest=nd;n.up=now}}
+  const t=S.temas.find(x=>x.id===SC);
+  if(t&&t.grupos&&t.grupos[0]){let ch=false;const g=t.grupos[0];
+    if(g.nome==='Partes da casa'){g.nome='Partes do método';ch=true}
+    const nv=[...new Set(g.itens.map(x=>MIG[x]||x))];if(nv.join()!==g.itens.join()){g.itens=nv;ch=true}
+    for(const k of ['Base','Preparação','Mentalidade'])if(!g.itens.includes(k)){g.itens.splice(['Base','Preparação','Mentalidade'].indexOf(k),0,k);ch=true}
+    if(!t.grupos.some(x=>x.nome==='Letras do B.A.S.E.')){t.grupos.splice(1,0,{nome:'Letras do B.A.S.E.',itens:[...LETRAS]});ch=true}
+    if(t.nome==='Método Sete Colunas'){t.nome=TEMA_SC.nome;ch=true}
+    if(/Sete Colunas|Neemias|autoeficácia|Arquitetura de uma casa|reparador de brechas/i.test(t.desc||'')){t.desc=TEMA_SC.desc;ch=true}
+    if(ch)t.up=now}
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=id=>document.getElementById(id);
@@ -147,12 +186,12 @@ const DAY=864e5;
 const dia0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hcol=s=>HUE[s]||PAL[[...String(s||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
-const ini=t=>String(t).split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||String(t)[0]||'?';
+const ini=t=>String(t).replace(/[^\p{L}\p{N}\s]/gu,'').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||String(t)[0]||'?';
 const seloC=s=>s==='verde'?'sv':s==='amarelo'?'sa':'sb';
 const tipoN=k=>(TIPOS.find(t=>t[0]===k)||TIPOS[1])[1];
 const stN=k=>(ST.find(t=>t[0]===k)||ST[0])[1];
 
-let S={view:'hoje',livros:[],notas:[],temas:[],ideias:[],sessoes:[],revlog:{},dels:{},draft:null,cap:null,book:null,tema:null,item:'',bf:'todos',q:'',rev:null,build:null,sess:null};
+let S={view:'hoje',caixa:[],voz:null,livros:[],notas:[],temas:[],ideias:[],sessoes:[],revlog:{},dels:{},draft:null,cap:null,book:null,tema:null,item:'',bf:'todos',q:'',rev:null,build:null,sess:null};
 const AIK='forja_ia';let AI={on:false,key:'',model:'claude-sonnet-5-5'};try{AI=Object.assign(AI,JSON.parse(localStorage.getItem(AIK)||'{}'))}catch(e){}
 const aiOn=()=>AI.on&&AI.key;
 const livro=id=>S.livros.find(b=>b.id===id);
@@ -167,7 +206,7 @@ const novoRev=(hoje)=>({due:hoje?Date.now():dia0(Date.now())+DAY,int:0,ease:2.5,
 function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;$('toastbox').append(d);setTimeout(()=>d.remove(),2800)}
 
 /* ---------- dados ---------- */
-function dataObj(){return{livros:S.livros,notas:S.notas,temas:S.temas,ideias:S.ideias,sessoes:S.sessoes,revlog:S.revlog,apagados:S.dels}}
+function dataObj(){return{caixa:S.caixa,livros:S.livros,notas:S.notas,temas:S.temas,ideias:S.ideias,sessoes:S.sessoes,revlog:S.revlog,apagados:S.dels}}
 function persist(){try{localStorage.setItem('forja_data',JSON.stringify(dataObj()));localStorage.setItem('forja_draft',JSON.stringify(S.draft))}catch(e){toast('Memória do aparelho cheia. Exporte um backup.')}}
 function commit(){persist();markDirty()}
 const touch=x=>{x.up=Date.now();return x};
@@ -187,15 +226,15 @@ function mergeList(a,b){const m=new Map();for(const x of [...a,...(b||[])]){if(!
 function mergeData(j){
   if(j&&j.app==='Arquivo do Sábio'){const c=fromArquivo(j.livros,j.insights,j.ideias);j={livros:c.livros,notas:c.notas,ideias:c.ideias,apagados:j.apagados}}
   for(const[k,v]of Object.entries(j.apagados||{}))if(typeof v==='number'&&!(S.dels[k]>=v))S.dels[k]=v;
-  S.livros=mergeList(S.livros,j.livros);S.notas=mergeList(S.notas,j.notas);S.temas=mergeList(S.temas,j.temas);S.ideias=mergeList(S.ideias,j.ideias);S.sessoes=mergeList(S.sessoes,j.sessoes);
+  S.caixa=mergeList(S.caixa,j.caixa);S.livros=mergeList(S.livros,j.livros);S.notas=mergeList(S.notas,j.notas);S.temas=mergeList(S.temas,j.temas);S.ideias=mergeList(S.ideias,j.ideias);S.sessoes=mergeList(S.sessoes,j.sessoes);
   for(const[k,v]of Object.entries(j.revlog||{}))if(typeof v==='number'&&!(S.revlog[k]>=v))S.revlog[k]=v;
   const r=j.rascunho;if(r&&typeof r.at==='number'&&(!S.draft||r.at>S.draft.at)&&!S.cap)S.draft=r;
   if(!S.temas.some(t=>t.id===SC)&&!S.dels[SC])S.temas.unshift(Object.assign({},TEMA_SC));
-  persist();
+  migrate();persist();
 }
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem('forja_data')||'null')}catch(e){}
-  if(d){S.livros=d.livros||[];S.notas=d.notas||[];S.temas=d.temas||[];S.ideias=d.ideias||[];S.sessoes=d.sessoes||[];S.revlog=d.revlog||{};S.dels=d.apagados||{}}
+  if(d){S.caixa=d.caixa||[];S.livros=d.livros||[];S.notas=d.notas||[];S.temas=d.temas||[];S.ideias=d.ideias||[];S.sessoes=d.sessoes||[];S.revlog=d.revlog||{};S.dels=d.apagados||{}}
   else{
     S.livros=seedLivros();S.temas=[Object.assign({},TEMA_SC)];
     try{const g=k=>JSON.parse(localStorage.getItem(k)||'[]');const c=fromArquivo(g('arq_livros'),g('arq_insights'),g('arq_ideias'));
@@ -204,8 +243,11 @@ function load(){
     }catch(e){}
     persist();
   }
+  migrate();persist();
   try{S.draft=JSON.parse(localStorage.getItem('forja_draft')||'null')}catch(e){}
+  if(!localStorage.getItem('forja_onb')){if(S.notas.some(n=>!n.demo))localStorage.setItem('forja_onb','1');else S.onb=0}
   try{S.sess=JSON.parse(localStorage.getItem('forja_sess')||'null')}catch(e){}
+  try{S.ler=JSON.parse(localStorage.getItem('forja_ler')||'{}')||{}}catch(e){S.ler={}}
 }
 function backupJSON(){return JSON.stringify(Object.assign({app:'A Forja',versao:1,criado:new Date().toISOString()},dataObj(),{rascunho:S.draft}),null,1)}
 
@@ -213,7 +255,7 @@ function backupJSON(){return JSON.stringify(Object.assign({app:'A Forja',versao:
 const cov=b=>{const c=hcol(b.e);return `background:radial-gradient(circle at 85% 15%,#f2b15a55 0,#0000 50%),linear-gradient(135deg,#1f1a15,${c})`};
 function bookCard(b){const n=notasLivro(b.id).length,pr=b.total?Math.min(100,Math.round((+b.pag||0)/(+b.total)*100)):0;
   return `<button class="bk" data-a="open" data-id="${esc(b.id)}"><div class="cover" style="${cov(b)}"><b>${esc(ini(b.t))}</b>${b.s?`<span class="tg ${seloC(b.s)}">${esc(b.s)}</span>`:''}</div><div class="bd"><h4>${esc(b.t)}</h4><div class="mut">${esc(b.a||'')}</div>
-  <div style="margin-top:6px">${b.status==='lendo'?'<span class="tg l">Lendo</span>':b.status==='lido'?'<span class="tg l">Lido</span>':''}${b.e?`<span class="tg l">${esc(b.e)}</span>`:''}<span class="tg l">${n} nota${n===1?'':'s'}</span></div>
+  <div style="margin-top:6px">${fk(b)!=='livro'?`<span class="tg l">${esc(fNome(b))}</span>`:''}${b.status==='lendo'?'<span class="tg l">Lendo</span>':b.status==='lido'?'<span class="tg l">Lido</span>':''}${b.e?`<span class="tg l">${esc(b.e)}</span>`:''}<span class="tg l">${n} nota${n===1?'':'s'}</span></div>
   ${b.status==='lendo'&&b.total?`<div class="prog" style="margin-top:6px"><div class="bar"><i style="width:${pr}%"></i></div>${pr}%</div>`:''}</div></button>`}
 function destTags(n){return S.temas.filter(t=>inTema(n,t.id)).map(t=>{const it=itensDe(n,t.id);return it.length?it.map(x=>`<span class="tg" style="background:${hcol(x)}66">${esc(x)}</span>`).join(''):`<span class="tg" style="background:${t.cor}66">${esc(t.nome)}</span>`}).join('')}
 function noteCard(n,acts=true){
@@ -221,20 +263,29 @@ function noteCard(n,acts=true){
   let body='';
   if(n.tipo==='conceito')body=`<h4>${esc(n.termo||'Conceito')}</h4>${n.simples?`<p>${esc(n.simples)}</p>`:''}${n.exemplo?`<div class="fld"><b>Exemplo</b>${esc(n.exemplo)}</div>`:''}${n.liga?`<div class="fld"><b>Liga com</b>${esc(n.liga)}</div>`:''}`;
   else if(n.tipo==='acao')body=`<p><b>${esc(n.texto)}</b></p>${n.quando?`<div class="fld"><b>Quando e onde</b>${esc(n.quando)}</div>`:''}${n.resultado?`<div class="fld"><b>Resultado</b>${esc(n.resultado)}</div>`:''}`;
-  else body=`<p>${n.tipo==='citacao'?'“'+esc(n.texto)+'”':esc(n.texto)}</p>${n.coment?`<div class="fld"><b>Por que importa</b>${esc(n.coment)}</div>`:''}`;
+  else body=`<p>${n.tipo==='citacao'?'“'+esc(n.texto)+'”':esc(n.texto)}</p>${n.coment?`<div class="fld"><b>Por que importa</b>${esc(n.coment)}</div>`:''}${n.exemplo?`<div class="fld"><b>Exemplo meu</b>${esc(n.exemplo)}</div>`:''}`;
+  if(n.tipo==='ensino')body=`${n.termo?`<h4>${esc(n.termo)}</h4>`:''}<p>${esc(n.texto)}</p>${n.exemplo?`<div class="fld"><b>Comparação</b>${esc(n.exemplo)}</div>`:''}`;
+  if(n.tipo==='recorda')body=`${n.cap?`<h4>${esc(n.cap)}</h4>`:''}${n.resumo?`<p><b>${esc(n.resumo)}</b></p>`:''}<p>${esc(n.texto)}</p>${n.lacunas?`<div class="fld"><b>O que eu tinha esquecido</b>${esc(n.lacunas)}</div>`:''}`;
+  if(n.tipo==='super'&&n.liga)body+=`<div class="fld"><b>Junta</b>${esc(n.liga)}</div>`;
+  if(n.uso)body+=`<div class="fld"><b>Como vou usar</b>${esc(n.uso)}</div>`;
+  if(n.porque)body+=`<div class="fld"><b>Por que funciona</b>${esc(n.porque)}</div>`;
+  if(n.publico&&n.tipo!=='ensino')body+=`<div class="fld"><b>Para o público</b>${esc(n.publico)}</div>`;
+  body=linkify(body,n);
+  if(n.orig&&n.tipo!=='citacao')body+=`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer">Trecho original</summary><p class="mut">“${esc(n.orig)}”</p></details>`;
   return `<div class="card" style="border-left-color:${c}"><span class="tg l">${tipoN(n.tipo)}${n.destaque?' ★':''}</span>${n.tipo==='acao'?`<span class="tg l">${stN(n.status)}</span>`:''}${destTags(n)}${(n.tags||[]).map(t=>`<span class="tg l">#${esc(t)}</span>`).join('')}
-  ${body}<div class="mut" style="margin-top:6px">${b?esc(b.t):'Sem livro'}${n.pag?' · p. '+esc(n.pag):''}${n.rev?(n.rev.due<=fimHoje()?' · revisar hoje':' · revisar em '+new Date(n.rev.due).toLocaleDateString('pt-BR')):''}</div>
+  ${body}<div class="mut" style="margin-top:6px">${b?esc(b.t):'Sem fonte'}${n.pag?' · '+esc(pagL(b).toLowerCase())+' '+esc(n.pag):''}${n.rev?(n.rev.due<=fimHoje()?' · revisar hoje':' · revisar em '+new Date(n.rev.due).toLocaleDateString('pt-BR')):''}</div>
   ${acts?`<div class="acts">${n.tipo==='acao'&&n.status!=='feito'?`<button class="btn sm" data-a="stnext" data-id="${n.id}">${n.status==='testando'?'Virou prática':'Comecei a testar'}</button>`:''}<button class="btn sm" data-a="edit" data-id="${n.id}">Editar</button><button class="btn sm ghost" data-a="delnota" data-id="${n.id}">Apagar</button></div>`:''}</div>`}
 function draftBanner(){const r=S.draft;if(!r||!r.d||S.cap)return'';const d=r.d,t=(d.texto||d.termo||d.simples||'').trim();if(!t)return'';const b=livro(d.livro);
   return `<div class="card" style="border-left-color:var(--gold)"><b>Anotação pela metade</b><p>${esc(t.slice(0,160))}${t.length>160?'…':''}</p><div class="mut">${b?esc(b.t)+' · ':''}${new Date(r.at).toLocaleString('pt-BR')}</div><div class="acts"><button class="btn pri sm" data-a="resdraft">Continuar escrevendo</button><button class="btn sm ghost" data-a="dropdraft">Descartar</button></div></div>`}
 function streak(){let n=0,d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.revlog[k])n++;else if(n||k!==hojeISO())break;d.setDate(d.getDate()-1);if(n>999)break}return n}
 
 /* ---------- telas ---------- */
-const NAV=[["hoje","Hoje"],["livros","Livros"],["temas","Temas"],["revisar","Revisar"],["acoes","Ações"]];
-function vTabs(){const r=paraRevisar().length;return `<button data-go="hoje">Hoje</button><button data-go="livros">Livros</button><button data-go="temas">Temas</button><button class="plus" data-a="new" aria-label="Nova anotação">+</button><button data-go="revisar">Revisar${r?`<span class="n">${r}</span>`:''}</button><button data-go="acoes">Ações</button>`}
+const NAV=[["hoje","Hoje"],["livros","Fontes"],["temas","Temas"],["revisar","Revisar"],["acoes","Ações"]];
+function vTabs(){const r=paraRevisar().length;return `<button data-go="hoje">Hoje</button><button data-go="livros">Fontes</button><button data-go="temas">Temas</button><button class="plus" data-a="new" aria-label="Nova anotação">+</button><button data-go="revisar">Revisar${r?`<span class="n">${r}</span>`:''}</button><button data-go="acoes">Ações</button>`}
 function vSide(){const r=paraRevisar().length,a=acoesAbertas().length;
   return `<div class="brand"><i>F</i><b>A Forja</b></div>
   ${NAV.map(([k,l])=>`<button class="nav" data-go="${k}" aria-current="${S.view===k}">${l}${k==='revisar'&&r?`<span class="n">${r}</span>`:''}${k==='acoes'&&a?`<span class="n">${a}</span>`:''}</button>`).join('')}
+  <button class="nav" data-go="caixa" aria-current="${S.view==='caixa'}">Caixa de entrada${S.caixa.length?`<span class="n">${S.caixa.length}</span>`:''}</button>
   <button class="btn pri" data-a="new" style="margin:12px 4px">+ Nova anotação</button>
   <div class="grp">Seus temas</div>
   ${S.temas.map(t=>`<button class="nav" data-a="opentema" data-id="${esc(t.id)}" aria-current="${S.view==='tema'&&S.tema===t.id}"><span class="dot" style="background:${t.cor}"></span>${esc(t.nome)}<span class="n">${S.notas.filter(n=>inTema(n,t.id)).length}</span></button>`).join('')}
@@ -248,13 +299,20 @@ function tecnicas(short){return `<details class="how" ${short?'':'open'}><summar
   <li><b>Revisar no tempo certo.</b> Revisões espaçadas, cada vez mais longe, vencem estudar tudo de uma vez (Cepeda e colegas, 2006). Dunlosky e colegas (2013) apontaram essas duas técnicas como as de maior utilidade.</li>
   <li><b>Explicar com suas palavras.</b> Se você não consegue explicar simples, ainda não entendeu. É a ideia por trás da técnica Feynman.</li>
   <li><b>Ligar ao que já sabe.</b> Exemplo e conexão dão ganchos para a memória (elaboração).</li>
+  <li><b>Prever antes de ler.</b> Tentar adivinhar o que o capítulo vai dizer, mesmo errando, faz você aprender mais quando lê (efeito do pré-teste, Richland, Kornell e Kao, 2009).</li>
+  <li><b>Aquecer com o capítulo anterior.</b> Lembrar o capítulo de ontem antes de começar o de hoje é uma revisão espaçada de 1 minuto.</li>
+  <li><b>Pistas quando a memória trava.</b> Primeiro lembrar livre, depois com perguntas-guia: as duas juntas recuperam mais do que cada uma sozinha.</li>
+  <li><b>Fechar o livro e lembrar.</b> Escrever tudo o que lembra sem olhar, e só depois conferir, mostra o que você realmente aprendeu.</li>
+  <li><b>Perguntar por quê.</b> Explicar por que uma ideia funciona liga ela ao que você já sabe (interrogação elaborativa, Dunlosky e colegas, 2013).</li>
+  <li><b>Ensinar.</b> Preparar uma explicação para outras pessoas faz você organizar melhor o que aprendeu (efeito protégé, Nestojko e colegas, 2014).</li>
   <li><b>Perguntar antes de ler.</b> Examinar, perguntar, ler, recitar e revisar: o método SQ3R (Robinson, 1946).</li>
   <li><b>Transformar em ação.</b> Plano com quando e onde aumenta a chance de fazer (intenções de implementação, Gollwitzer).</li></ul></details>`}
 function vHoje(){
   const r=paraRevisar().length,lendo=S.livros.filter(b=>b.status==='lendo'),ac=acoesAbertas(),rec=S.notas.slice().sort((a,b)=>b.at-a.at).slice(0,4);
-  return `${draftBanner()}<section class="hero"><h2>${r?'Hoje: '+r+' ideia'+(r===1?'':'s')+' para lembrar.':'Leia, anote com suas palavras, revise e aplique.'}</h2><p>${r?'Responda sem olhar antes de virar o cartão. É isso que faz o conhecimento ficar.':'Cada anotação volta para revisão no tempo certo, e cada ação fica aqui até virar prática.'}</p>
+  const cx=S.caixa.length;
+  return `${draftBanner()}${trilha()}${S.livros.some(b=>b.demo)?`<div class="card" style="border-left-color:var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div class="mut">Você está vendo um livro e anotações de exemplo, para explorar.</div><button class="btn sm ghost" data-a="demooff">Apagar exemplo</button></div>`:''}${cx?`<div class="card" style="border-left-color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Caixa de entrada: ${cx} para processar</b><div class="mut">Trechos guardados esperando você escrever com suas palavras.</div></div><button class="btn pri sm" data-a="proc1">Processar agora</button></div>`:''}<section class="hero"><h2>${r?'Hoje: '+r+' ideia'+(r===1?'':'s')+' para lembrar.':'Leia, anote com suas palavras, revise e aplique.'}</h2><p>${r?'Responda sem olhar antes de virar o cartão. É isso que faz o conhecimento ficar.':'Cada anotação volta para revisão no tempo certo, e cada ação fica aqui até virar prática.'}</p>
   <div class="kpis"><button class="kpi" data-go="revisar"><b>${r}</b><span>para revisar</span></button><button class="kpi" data-go="acoes"><b>${ac.length}</b><span>ações abertas</span></button><button class="kpi" data-go="revisar"><b>${streak()}</b><span>dias seguidos</span></button></div>
-  <div class="row" style="margin-top:6px">${r?'<button class="btn pri" data-go="revisar">Revisar agora</button>':''}<button class="btn" data-a="new">+ Nova anotação</button></div></section>
+  <div class="row" style="margin-top:6px">${r?'<button class="btn pri" data-go="revisar">Revisar agora</button>':''}<button class="btn" data-a="new">+ Nova anotação</button><button class="btn ghost" data-a="vozini">Anotar falando</button><button class="btn ghost" data-a="addbook">+ Adicionar livro</button></div></section>
   ${S.sess?`<div class="card" style="border-left-color:var(--moss)"><b>Sessão de leitura aberta</b><p>${esc((livro(S.sess.livro)||{}).t||'')} · desde ${new Date(S.sess.ini).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</p><button class="btn pri sm" data-a="ler" data-id="${esc(S.sess.livro)}">Voltar para a leitura</button></div>`:''}
   <div class="sec"><h3>Lendo agora</h3><button class="link" data-go="livros">Biblioteca</button></div>
   ${lendo.length?`<div class="grid">${lendo.map(bookCard).join('')}</div>`:'<div class="empty">Abra um livro na Biblioteca e marque "Lendo". Ele aparece aqui com o progresso.</div>'}
@@ -264,70 +322,167 @@ function vHoje(){
   ${rec.length?rec.map(n=>noteCard(n)).join(''):'<div class="empty">Toque em "+" para a primeira anotação.</div>'}`}
 function vLivros(){
   const f=S.bf,q=S.q.toLowerCase();
-  let L=S.livros.filter(b=>f==='todos'||b.status===f||(f==='notas'&&notasLivro(b.id).length));
+  let L=S.livros.filter(b=>f==='todos'||b.status===f||(f==='notas'&&notasLivro(b.id).length));const ks=FONTES.filter(x=>S.livros.some(b=>fk(b)===x[0]));if(S.bk&&S.bk!=='todas')L=L.filter(b=>fk(b)===S.bk);
   if(q)L=L.filter(b=>(b.t+' '+(b.a||'')+' '+(b.e||'')).toLowerCase().includes(q));
   L.sort((a,b)=>(b.status==='lendo')-(a.status==='lendo')||notasLivro(b.id).length-notasLivro(a.id).length||a.t.localeCompare(b.t,'pt'));
   const fl=[["todos","Todos"],["lendo","Lendo"],["quero","Quero ler"],["lido","Lidos"],["notas","Com notas"]];
-  return `<div class="sec" style="margin-top:0"><h3>Biblioteca · ${S.livros.length} livros</h3><button class="link" data-a="addbook">+ Livro</button></div>
-  <div class="chips" style="margin-bottom:14px">${fl.map(([k,l])=>`<button class="chip" data-a="bf" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-  <div id="newbook"></div>
-  ${L.length?`<div class="grid">${L.map(bookCard).join('')}</div>`:'<div class="empty">Nenhum livro aqui.</div>'}`}
+  return `<div class="sec" style="margin-top:0"><h3>Biblioteca · ${S.livros.length} fontes</h3><div class="row"><button class="btn sm" data-go="conexoes">Conexões</button><button class="btn pri sm" data-a="addbook">+ Adicionar fonte</button></div></div>
+  <div class="mut" style="margin:-4px 0 10px">Livros, cursos, vídeos do YouTube, podcasts, aulas, pesquisas, documentos e copy.</div>
+  <div class="chips" style="margin-bottom:${ks.length>1?8:14}px">${fl.map(([k,l])=>`<button class="chip" data-a="bf" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  ${ks.length>1?`<div class="chips" style="margin-bottom:14px"><button class="chip" data-a="bk" data-v="todas" aria-pressed="${!S.bk||S.bk==='todas'}">Todos os tipos</button>${ks.map(x=>`<button class="chip" data-a="bk" data-v="${x[0]}" aria-pressed="${S.bk===x[0]}">${x[4]}</button>`).join('')}</div>`:''}
+  ${L.length?`<div class="grid">${L.map(bookCard).join('')}</div>`:'<div class="empty">Nenhuma fonte aqui.</div>'}`}
 function vLivro(){
   const b=livro(S.book);if(!b){S.view='livros';return vLivros()}
-  const N=notasLivro(b.id).sort((x,y)=>(parseInt(x.pag)||1e9)-(parseInt(y.pag)||1e9)||x.at-y.at),ses=S.sessoes.filter(s=>s.livro===b.id),min=ses.reduce((a,s)=>a+(s.min||0),0);
+  const BK=S.notas.filter(n=>n.livro!==b.id&&(n.links||[]).some(L=>L.b===b.id)),N=notasLivro(b.id).sort((x,y)=>(parseInt(x.pag)||1e9)-(parseInt(y.pag)||1e9)||x.at-y.at),ses=S.sessoes.filter(s=>s.livro===b.id),min=ses.reduce((a,s)=>a+(s.min||0),0);
   return `<button class="link" data-go="livros">← Biblioteca</button>
-  <div class="card" style="border-left-color:${hcol(b.e)}"><h3 style="font-family:Georgia,serif;font-size:24px">${esc(b.t)}</h3><div class="mut">${esc(b.a||'')}${b.e?' · '+esc(b.e):''}${b.s?' · selo '+esc(b.s):''}</div>${b.u?`<p>${esc(b.u)}</p>`:''}
+  <div class="card" style="border-left-color:${hcol(b.e)}"><h3 style="font-family:Georgia,serif;font-size:24px">${esc(b.t)}</h3><div class="mut">${esc(fNome(b))}${b.a?' · '+esc(b.a):''}${b.e?' · '+esc(b.e):''}${b.s?' · selo '+esc(b.s):''}</div>${b.url&&/^https?:\/\//.test(b.url)?`<a class="link" style="padding:0" href="${esc(b.url)}" target="_blank" rel="noopener">Abrir link da fonte</a>`:''}${b.u?`<p>${esc(b.u)}</p>`:''}
   <div style="margin-top:8px"><label for="bst">Situação</label><select class="f" id="bst" data-b="status"><option value="quero" ${b.status==='quero'?'selected':''}>Quero ler</option><option value="lendo" ${b.status==='lendo'?'selected':''}>Lendo</option><option value="lido" ${b.status==='lido'?'selected':''}>Lido</option></select></div>
-  <div class="row"><div style="flex:1"><label for="bpg">Estou na página</label><input class="f" id="bpg" data-b="pag" inputmode="numeric" value="${esc(b.pag)}"></div><div style="flex:1"><label for="btt">Total de páginas</label><input class="f" id="btt" data-b="total" inputmode="numeric" value="${esc(b.total)}"></div></div>
-  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="ler" data-id="${esc(b.id)}">Modo leitura</button><button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar</button><button class="btn ghost" data-a="dlbook">Baixar .md</button></div>
+  <div class="row"><div style="flex:1"><label for="bpg">${esc(pagL(b))} atual</label><input class="f" id="bpg" data-b="pag" inputmode="numeric" value="${esc(b.pag)}"></div><div style="flex:1"><label for="btt">Total${pagL(b)==='Página'?' de páginas':pagL(b)==='Minuto'?' em minutos':pagL(b)==='Aula'?' de aulas':''}</label><input class="f" id="btt" data-b="total" inputmode="numeric" value="${esc(b.total)}"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="ler" data-id="${esc(b.id)}">Modo leitura</button><button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar</button><button class="btn ghost" data-a="dlbook">Baixar .md</button><button class="btn ghost" data-a="editbook">Editar fonte</button><button class="btn ghost" data-a="delbook">Apagar fonte</button></div>
   <div class="mut" style="margin-top:8px">${ses.length?ses.length+' sessões · '+min+' min de leitura':'Nenhuma sessão de leitura ainda.'}</div></div>
   ${(b.perguntas||[]).length?`<div class="sec"><h3>Perguntas que este livro deve responder</h3></div>${b.perguntas.map(p=>`<div class="card" style="border-left-color:var(--line)"><b>${esc(p.q)}</b>${p.r?`<p>${esc(p.r)}</p>`:'<div class="mut">Ainda sem resposta.</div>'}</div>`).join('')}`:''}
   <div class="sec"><h3>Anotações · ${N.length}</h3></div>
-  ${N.length?N.map(n=>noteCard(n)).join(''):'<div class="empty">Use o Modo leitura ou "+ Anotar" para registrar o que aprender.</div>'}`}
+  ${N.length?N.map(n=>noteCard(n)).join(''):'<div class="empty">Use o Modo leitura ou "+ Anotar" para registrar o que aprender.</div>'}
+  ${BK.length?`<div class="sec"><h3>Citada em outras fontes · ${BK.length}</h3><button class="btn sm" data-go="conexoes">Ver mapa</button></div><div class="mut" style="margin:-4px 0 10px">Anotações de outras fontes que fazem @ a esta.</div>${BK.map(n=>noteCard(n,false)).join('')}`:''}`}
+const PISTAS=[['lp1','Qual é a ideia principal do capítulo?','Em uma ou duas frases'],['lp2','Que exemplo, história ou estudo o autor usou?','O caso que ilustra a ideia'],['lp3','O que o autor pede para você fazer?','O conselho prático'],['lp4','Que termo ou conceito novo apareceu?','E o que ele significa']];
+function ultimaRecorda(bid){return S.notas.filter(n=>n.livro===bid&&n.tipo==='recorda').sort((a,b)=>b.at-a.at)[0]}
+function aquecimento(b,s,L,T){const r=ultimaRecorda(b.id);if(!r||s||S.aqFeito===b.id)return'';
+  return `<div class="card" style="border-left-color:#7d6aa8;margin-top:14px"><div class="step"><i>↺</i><div style="flex:1"><h4>Aquecimento · 1 minuto</h4>
+  <div class="mut">Antes do capítulo novo, lembre o anterior${r.cap?` (<b>${esc(r.cap)}</b>)`:''} sem olhar. Puxar da memória depois de um tempo é a revisão que mais fixa, e ainda prepara o terreno para o que vem.</div>
+  ${T('laq','O que você lembra do capítulo anterior?','A ideia central e o que mais vier…')}
+  ${S.aqVer?`<div class="tip" style="margin-top:12px;white-space:pre-line"><b>O que você tinha anotado:</b>
+${r.resumo?`<b>Em uma frase:</b> ${esc(r.resumo)}
+`:''}${esc(r.texto||'')}${r.lacunas?`
+<b>Lacunas daquela vez:</b> ${esc(r.lacunas)}`:''}</div>
+  <label>Como foi?</label><div class="grade">${[["Esqueci",0],["Difícil",1],["Lembrei",2],["Fácil",3]].map(([l,g])=>`<button class="g${g}" data-a="aqnota" data-g="${g}" data-id="${esc(r.id)}" style="font-size:14px;padding:0 4px">${l}</button>`).join('')}</div>`
+  :`<div class="row" style="margin-top:10px"><button class="btn" data-a="aqver">Conferir</button><button class="btn ghost sm" data-a="aqpular" data-id="${esc(b.id)}">Pular</button></div>`}</div></div></div>`}
 function vLer(){
-  const b=livro(S.book);if(!b)return vLivros();const s=S.sess&&S.sess.livro===b.id?S.sess:null;
+  const b=livro(S.book);if(!b)return vLivros();const s=S.sess&&S.sess.livro===b.id?S.sess:null,L=S.ler||{};
+  const T=(id,l,ph,big,val)=>`<label for="${id}">${l}</label><textarea class="f${big?' big':''}" id="${id}" data-l="${id}" placeholder="${esc(ph||'')}">${esc(val!=null?val:(L[id]||''))}</textarea>`;
   return `<button class="link" data-a="open" data-id="${esc(b.id)}">← ${esc(b.t)}</button>
-  <h2 style="font-family:Georgia,serif;margin:6px 0 4px">Modo leitura</h2><div class="mut">Ler com propósito, anotar com suas palavras e recordar sem olhar.</div>
-  <div class="card" style="border-left-color:var(--gold);margin-top:14px"><div class="step"><i>1</i><div style="flex:1"><h4>Antes de ler · 2 minutos</h4>
-  <div class="mut">Folheie títulos, subtítulos e o resumo do capítulo. Depois escreva o que quer descobrir.</div>
-  <label for="lobj">Para que estou lendo isto?</label><input class="f" id="lobj" data-b="obj" value="${esc(b.obj||'')}" placeholder="Ex.: aprender a responder objeção de preço">
-  <label for="lq">Uma pergunta que este trecho deve responder</label><div class="row"><input class="f" id="lq" style="flex:1" placeholder="Ex.: como o autor faz o cliente concluir sozinho?"><button class="btn" data-a="addq">Adicionar</button></div>
-  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<div class="mut" style="margin-top:6px">• ${esc(p.q)}</div>`).join('')}</div></div></div>
+  <h2 style="font-family:Georgia,serif;margin:6px 0 4px">Modo leitura</h2><div class="mut">Um capítulo por vez: prever, ler, fechar o livro, lembrar, conferir e ensinar.</div>
+  ${aquecimento(b,s,L,T)}
+  <div class="card" style="border-left-color:var(--gold);margin-top:14px"><div class="step"><i>1</i><div style="flex:1"><h4>Antes de ler · 3 minutos</h4>
+  <div class="mut">Folheie o capítulo: títulos, negritos, figuras e o resumo do fim. Depois tente adivinhar o que ele vai dizer. Errar a previsão também ajuda: o cérebro presta mais atenção no que surpreende.</div>
+  <label for="lcap">${esc(unidade(b))}</label><input class="f" id="lcap" data-l="lcap" placeholder="Ex.: ${esc(unidade(b))} 3 · O poder do momento" value="${esc(s?s.cap||'':(L.lcap||''))}">
+  ${T('lprev','O que você acha que o autor vai dizer?','Sua previsão, em 2 ou 3 linhas',false,s?s.prev||'':null)}
+  <label for="lq">Uma pergunta que este capítulo deve responder</label><div class="row"><input class="f" id="lq" style="flex:1" placeholder="Ex.: como o autor faz o cliente concluir sozinho?"><button class="btn" data-a="addq">Adicionar</button></div>
+  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<div class="mut" style="margin-top:6px">• ${esc(p.q)}</div>`).join('')}
+  <label for="lobj">Para que estou lendo este livro?</label><input class="f" id="lobj" data-b="obj" value="${esc(b.obj||'')}" placeholder="Ex.: aprender a responder objeção de preço"></div></div></div>
   <div class="card" style="border-left-color:var(--moss)"><div class="step"><i>2</i><div style="flex:1"><h4>Lendo</h4>
-  ${s?`<div class="mut">Sessão aberta às ${new Date(s.ini).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, a partir da página ${esc(s.pi||'?')}.</div>`:`<label for="lpi">Começando na página</label><div class="row"><input class="f" id="lpi" inputmode="numeric" style="flex:0 1 120px" value="${esc(b.pag||'')}"><button class="btn pri" data-a="sessini">Começar sessão</button></div>`}
-  <div class="tip"><b>Ao anotar:</b> feche o livro e escreva com suas palavras. Se for um termo novo, use "Conceito" e explique como se fosse para um amigo de 12 anos.</div>
-  <button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar agora</button></div></div></div>
-  <div class="card" style="border-left-color:var(--rust)"><div class="step"><i>3</i><div style="flex:1"><h4>Depois de ler · recordar sem olhar</h4>
-  <div class="mut">Feche o livro. Escreva tudo o que lembra. O que faltar mostra o que reler.</div>
-  <label for="lrec">O que eu lembro</label><textarea class="f big" id="lrec" placeholder="As ideias principais, com suas palavras…"></textarea>
+  ${s?`<div class="mut">Lendo desde ${new Date(s.ini).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, a partir da página ${esc(s.pi||'?')}.</div>`:`<label for="lpi">Começando na página</label><div class="row"><input class="f" id="lpi" inputmode="numeric" style="flex:0 1 120px" value="${esc(b.pag||'')}"><button class="btn pri" data-a="sessini">Começar a ler</button></div>`}
+  <div class="tip"><b>Durante a leitura:</b> marque no livro e siga. Anote só o essencial, com suas palavras. Para cada ideia forte, pergunte: por que isso funciona?</div>
+  <div class="row"><button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar agora</button><button class="btn ghost" data-a="vozini">Anotar falando</button></div></div></div></div>
+  <div class="card" style="border-left-color:var(--rust)"><div class="step"><i>3</i><div style="flex:1"><h4>${fk(b)==='livro'?'Feche o livro e lembre':'Pare e lembre, sem voltar'}</h4>
+  <div class="mut">Sem olhar. Escreva tudo o que lembra, mesmo bagunçado. Puxar da memória fixa muito mais do que reler.</div>
+  ${T('lrec','O que eu lembro','As ideias do capítulo, com suas palavras…',true)}
+  ${S.lerPistas?`<div class="tip" style="margin-top:12px"><b>Pistas.</b> Responda o que conseguir, ainda sem abrir o livro. Deixe em branco o que não lembrar: isso vira lacuna para conferir no passo 4.</div>
+  ${PISTAS.map(([k,q,ph])=>T(k,q,ph)).join('')}
+  ${(b.perguntas||[]).filter(p=>!p.r).length?`<div class="mut" style="margin-top:8px">Lembre também das suas perguntas: ${(b.perguntas||[]).filter(p=>!p.r).map(p=>esc(p.q)).join(' · ')}</div>`:''}`
+  :`<div class="row" style="margin-top:10px"><button class="btn sm" data-a="pistas">Travou? Ver pistas</button><span class="mut">Tente primeiro sem elas.</span></div>`}</div></div></div>
+  <div class="card" style="border-left-color:#6f8a7a"><div class="step"><i>4</i><div style="flex:1"><h4>${fk(b)==='livro'?'Abra o livro e confira':'Volte à fonte e confira'}</h4>
+  ${(s&&s.prev)||L.lprev?`<div class="tip"><b>Sua previsão:</b> ${esc((s&&s.prev)||L.lprev)}</div>`:''}
+  ${T('lcomp','O que você acertou na previsão e o que te surpreendeu?','A surpresa é o que mais vale guardar')}
+  ${T('llac','O que você esqueceu ou entendeu errado?','Isso volta para a revisão')}
+  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<label for="pq-${p.id}">${esc(p.q)}</label><textarea class="f" id="pq-${p.id}" data-q="${p.id}" placeholder="Responda com suas palavras"></textarea>`).join('')}</div></div></div>
+  <div class="card" style="border-left-color:var(--gold)"><div class="step"><i>5</i><div style="flex:1"><h4>Ensine e aplique</h4>
+  <label for="lres">O capítulo em uma frase</label><input class="f" id="lres" data-l="lres" placeholder="Se tivesse que resumir em uma frase…" value="${esc(L.lres||'')}">
+  ${T('lpub','Como você explicaria isso ao seu público?','Fale simples. Use uma comparação: é como…')}
+  ${T('lacao','Uma ação para esta semana','O que você vai fazer, quando e onde')}
+  ${T('lliga','Isso confirma, contradiz ou completa algo que você já estudou?','Digite @ para citar a outra fonte. Ex.: completa @Pré-suasão, porque…')}
+  <div class="mut">Vira uma Super insight: a matéria-prima do seu conteúdo autoral.</div>
   <label for="lpf">Parei na página</label><input class="f" id="lpf" inputmode="numeric" style="max-width:140px" value="${esc(b.pag||'')}">
-  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<label for="pq-${p.id}">${esc(p.q)}</label><textarea class="f" id="pq-${p.id}" data-q="${p.id}" placeholder="Responda com suas palavras"></textarea>`).join('')}
-  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="sessfim">Salvar e encerrar</button></div></div></div></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="sessfim">Salvar capítulo</button></div></div></div></div>`}
+function vLivroForm(){const F=S.bform,d=F.d,assuntos=[...new Set(S.livros.map(b=>b.e).filter(Boolean))];
+  const I=(k,l,ph,mode)=>`<label for="bf-${k}">${l}</label><input class="f" id="bf-${k}" data-bf="${k}" ${mode?'inputmode="'+mode+'"':''} placeholder="${esc(ph||'')}" value="${esc(d[k]||'')}"${k==='e'?' list="assuntos"':''}>`;
+  const k=d.k||'livro',bb={k};
+  return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${F.edit?'Editar fonte':'Adicionar fonte'}</h3><button class="btn ghost sm" data-a="closebf">Cancelar</button></div>
+  <label>Tipo de fonte</label><div class="chips">${FONTES.map(([x,l])=>`<button type="button" class="chip" data-a="bfk" data-v="${x}" aria-pressed="${k===x}">${l}</button>`).join('')}</div>
+  ${I('t','Título *',k==='livro'?'Ex.: Pré-suasão':k==='video'?'Ex.: Como responder objeção de preço':k==='podcast'?'Ex.: Episódio 42 · Negociação':k==='curso'?'Ex.: Formação em vendas consultivas':'Ex.: nome da fonte')}
+  ${k==='livro'?`<div class="row" style="margin-top:10px"><button class="btn sm" data-a="bfsearch" ${F.busy?'disabled':''}>${F.busy?'Buscando…':'Buscar autor e páginas na internet'}</button><span class="mut">opcional, precisa de internet</span></div>`:''}
+  ${(F.res||[]).length?`<div style="margin-top:10px">${F.res.map((r,i)=>`<button class="pick" style="width:100%;border:0;text-align:left;color:inherit" data-a="bfpick" data-v="${i}"><span><b>${esc(r.t)}</b><br><span class="mut">${esc(r.a||'autor não informado')}${r.p?' · '+r.p+' páginas':''}${r.y?' · '+esc(r.y):''}</span></span></button>`).join('')}</div>`:''}
+  ${I('a',k==='livro'?'Autor':'Autor, professor ou canal',k==='livro'?'Ex.: Robert Cialdini':'Ex.: nome do professor ou do canal')}
+  ${k!=='livro'?I('url','Link <small>(opcional)</small>','https://'):''}
+  ${I('e','Assunto ou parte do método','Ex.: Inglês, Liderança, 3. Neutralizar')}<datalist id="assuntos">${assuntos.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  <div class="row"><div style="flex:1 1 140px">${I('total',pagL(bb)==='Página'?'Número de páginas':pagL(bb)==='Minuto'?'Duração em minutos':pagL(bb)==='Aula'?'Número de aulas':'Tamanho <small>(opcional)</small>','','numeric')}</div><div style="flex:1 1 160px"><label for="bf-status">Situação</label><select class="f" id="bf-status" data-bf="status">${[['quero',k==='livro'?'Quero ler':'Quero ver'],['lendo','Em andamento'],['lido','Concluído']].map(([x,l])=>`<option value="${x}" ${d.status===x?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <label for="bf-s">Selo de evidência <small>(opcional)</small></label><select class="f" id="bf-s" data-bf="s">${[['','Sem selo'],['verde','Verde: meta-análise ou consenso'],['amarelo','Amarelo: estudo, caso ou dados'],['branco','Branco: prática e experiência']].map(([k,l])=>`<option value="${k}" ${(d.s||'')===k?'selected':''}>${l}</option>`).join('')}</select>
+  ${I('obj','Para que vou estudar esta fonte? <small>(opcional)</small>','Ex.: aprender a responder objeção de preço')}
+  <label for="bf-u">Onde ele se encaixa <small>(opcional)</small></label><textarea class="f" id="bf-u" data-bf="u" placeholder="Ex.: base do módulo de pré-suasão">${esc(d.u||'')}</textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri" data-a="savebf">${F.edit?'Salvar alterações':'Adicionar à biblioteca'}</button></div></div>`}
+function openBookForm(editId,back){const o=editId?livro(editId):null;S.bform={edit:o?o.id:null,back:back||S.view,cap:S.cap,res:[],busy:false,d:o?{k:fk(o),url:o.url||'',t:o.t,a:o.a||'',e:o.e||'',total:o.total||'',status:o.status||'quero',s:o.s||'',obj:o.obj||'',u:o.u||''}:{k:S.bk&&S.bk!=='todas'?S.bk:'livro',url:'',t:'',a:'',e:'',total:'',status:'quero',s:'',obj:'',u:''}};S.view='livroform';render();window.scrollTo(0,0);setTimeout(()=>{const x=$('bf-t');if(x&&!editId)x.focus()},60)}
+function closeBookForm(newId){const F=S.bform;S.bform=null;if(F.back==='novo'&&F.cap){S.cap=F.cap;if(newId)S.cap.d.livro=newId;S.view='novo'}else if(newId){S.book=newId;S.view='livro'}else S.view=F.back==='livroform'?'livros':F.back;render();window.scrollTo(0,0)}
+async function bookSearch(){const F=S.bform,q=(F.d.t||'').trim();if(!q){toast('Escreva o título primeiro.');return}if(!navigator.onLine){toast('Sem internet agora. Preencha à mão.');return}
+  F.busy=true;render();
+  try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=5&q='+encodeURIComponent(q+(F.d.a?' inauthor:'+F.d.a:'')));const j=await r.json();
+    F.res=(j.items||[]).map(x=>x.volumeInfo||{}).map(v=>({t:v.title+(v.subtitle?': '+v.subtitle:''),a:(v.authors||[]).join(', '),p:v.pageCount||'',y:(v.publishedDate||'').slice(0,4)}));
+    if(!F.res.length)toast('Não achei. Preencha à mão.');
+  }catch(e){toast('Não consegui buscar agora. Preencha à mão.')}
+  F.busy=false;render()}
+function vCaixa(){const L=S.caixa.slice().sort((a,b)=>a.at-b.at);
+  return `<div class="sec" style="margin-top:0"><h3>Caixa de entrada · ${L.length}</h3>${L.length?'<button class="btn pri sm" data-a="proc1">Processar tudo</button>':''}</div>
+  <div class="mut" style="margin-bottom:12px">Compartilhe um trecho de qualquer app (Kindle, navegador, WhatsApp) para A Forja, ou cole aqui. Depois processe com calma: o trecho vira a base e você escreve com suas palavras.</div>
+  <div class="row" style="margin-bottom:16px"><button class="btn" data-a="colarcx">Colar na caixa de entrada</button><button class="btn ghost" data-a="vozini">Anotar falando</button></div>
+  ${L.length?L.map(x=>`<div class="card" style="border-left-color:var(--line)"><p style="margin-top:0">“${esc(x.texto.slice(0,320))}${x.texto.length>320?'…':''}”</p><div class="mut">${x.fonte?esc(x.fonte)+' · ':''}${new Date(x.at).toLocaleString('pt-BR')}</div><div class="acts"><button class="btn pri sm" data-a="proc" data-id="${x.id}">Processar</button><button class="btn sm ghost" data-a="delcx" data-id="${x.id}">Apagar</button></div></div>`).join(''):'<div class="empty">Nada esperando. No Android, toque em Compartilhar em qualquer app e escolha A Forja.</div>'}`}
+const VOZQ={conceito:[['termo','Qual é o conceito?'],['simples','Explique com suas palavras, como se fosse para um amigo de 12 anos.'],['exemplo','Me dê um exemplo seu, da sua vida ou das suas vendas.'],['uso','Como você vai usar isso?']],
+ ideia:[['texto','Qual é a ideia, com suas palavras?'],['exemplo','Me dê um exemplo seu.'],['uso','Como você vai usar isso?']],
+ acao:[['texto','O que você vai fazer?'],['quando','Quando e onde?']],
+ citacao:[['texto','Qual é a frase?'],['coment','Por que ela importa para você?']],
+ duvida:[['texto','Qual é a sua dúvida?']]};
+function vVoz(){const V=S.voz,sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  if(V.i<0)return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">Anotar falando</h3><button class="btn ghost sm" data-a="vozsair">Cancelar</button></div>
+  <p class="mut">O app faz as perguntas em voz alta e você responde falando. ${sr?'O ditado do navegador precisa de internet.':'Este navegador não tem ditado: as perguntas aparecem e você responde pelo microfone do teclado.'}</p>
+  <label>O que vai anotar</label><div class="chips">${[['conceito','Conceito'],['ideia','Ideia'],['acao','Ação'],['citacao','Citação'],['duvida','Dúvida']].map(([k,l])=>`<button class="chip" data-a="voztipo" data-v="${k}" aria-pressed="${V.tipo===k}">${l}</button>`).join('')}</div>
+  <label for="vz-livro">Livro</label><select class="f" id="vz-livro">${capturaSel().map(b=>`<option value="${esc(b.id)}" ${b.id===V.livro?'selected':''}>${b.status==='lendo'?'● ':''}${esc(b.t)}</option>`).join('')}</select>
+  <div class="row" style="margin-top:16px"><button class="btn pri" data-a="vozgo">Começar</button></div></div>`;
+  const qs=VOZQ[V.tipo],q=qs[V.i],last=V.i===qs.length-1;
+  return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><span class="mut">Pergunta ${V.i+1} de ${qs.length}</span><button class="btn ghost sm" data-a="vozsair">Cancelar</button></div>
+  <div class="bar" style="margin:10px 0 16px"><i style="width:${(V.i+1)/qs.length*100}%"></i></div>
+  <p style="font-family:Georgia,serif;font-size:24px;line-height:1.3;margin:0 0 14px">${esc(q[1])}</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn${V.ouvindo?' pri':''}" data-a="vozfala">${V.ouvindo?'Ouvindo… toque para parar':'Responder falando'}</button><button class="btn ghost sm" data-a="vozrep">Repetir pergunta</button></div>
+  <label for="vz-ans">Sua resposta <small>(pode corrigir digitando)</small></label><textarea class="f big" id="vz-ans" data-vz="${q[0]}">${esc(V.ans[q[0]]||'')}</textarea>
+  <div class="row" style="justify-content:space-between;margin-top:14px">${V.i>0?'<button class="btn ghost" data-a="vozprev">Voltar</button>':'<span></span>'}<button class="btn pri" data-a="${last?'vozfim':'voznext'}">${last?'Revisar e salvar':'Próxima'}</button></div></div>`}
 function capturaSel(){return S.livros.slice().sort((a,b)=>(b.status==='lendo')-(a.status==='lendo')||a.t.localeCompare(b.t,'pt'))}
 function vNovo(){
   const c=S.cap,d=c.d,t=d.tipo;
-  const F=(f,l,ph,ta,big)=>`<label for="cf-${f}">${l}</label>${ta?`<textarea class="f${big?' big':''}" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}">${esc(d[f]||'')}</textarea>`:`<input class="f" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}" value="${esc(d[f]||'')}">`}`;
+  if(t==='citacao'&&d.orig&&!d.texto)d.texto=d.orig;
+  const mic=f=>`<button type="button" class="mic${MICF===f?' on':''}" data-a="mic" data-v="${f}" aria-label="${MICF===f?'Parar ditado':'Ditar'}">${MICF===f?'<span style="width:12px;height:12px;background:currentColor;border-radius:2px;display:block"></span>':MIC_SVG}</button>`;
+  const aprofundar=()=>`<details style="margin-top:14px" ${d.porque||d.publico?'open':''}><summary style="cursor:pointer;font-weight:600">Aprofundar <span class="mut">(opcional, ajuda a fixar)</span></summary>${F('porque','Por que isso é verdade? Por que funciona?','Explicar o porquê liga a ideia ao que você já sabe',1)}${F('publico','Como você explicaria ao seu público?','Use uma comparação do dia a dia: é como…',1)}</details>`;
+  const F=(f,l,ph,ta,big)=>`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><label for="cf-${f}">${l}</label>${f!=='pergunta'?mic(f):''}</div>${ta?`<textarea class="f${big?' big':''}" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}">${esc(d[f]||'')}</textarea>`:`<input class="f" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}" value="${esc(d[f]||'')}">`}`;
   let campos='';
-  if(t==='conceito')campos=F('termo','Termo ou conceito','Ex.: Inoculação')+F('simples','Explique como se fosse para um amigo de 12 anos','Sem copiar o livro. Se travar, é sinal de reler.',1,1)+F('exemplo','Um exemplo real','Onde isso aparece na prática?',1)+F('liga','Com o que isso se liga?','Outro conceito, livro ou experiência sua',1);
+  if(t==='conceito')campos=F('termo','Termo ou conceito','Ex.: Inoculação')+F('simples','Explique como se fosse para um amigo de 12 anos','Sem copiar o livro. Se travar, é sinal de reler.',1,1)+F('exemplo','Um exemplo real','Onde isso aparece na prática?',1)+F('liga','Com o que isso se liga?','Outro conceito, livro ou experiência sua',1)+F('uso','Como vou usar isso?','Na próxima conversa de venda, eu…',1)+aprofundar();
   else if(t==='acao')campos=F('texto','O que vou fazer','Ex.: abrir a próxima conversa de venda com a pré-objeção de preço',1)+F('quando','Quando e onde','Ex.: na conversa de quinta, depois da pergunta de situação')+`<label for="cf-status">Situação</label><select class="f" id="cf-status" data-f="status">${ST.map(s=>`<option value="${s[0]}" ${(d.status||'fazer')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select>`+F('resultado','Resultado','O que aconteceu quando testou?',1);
+  else if(t==='super')campos=F('texto','A sua ideia, juntando os livros','O que você concluiu que nenhum livro diz sozinho?',1,1)+F('liga','Quais livros ou anotações ela junta?','Ex.: Pré-suasão + Gênio da negociação',1)+F('uso','Como vou usar isso?','',1)+F('publico','Como você explicaria ao seu público?','Use uma comparação do dia a dia: é como…',1);
+  else if(t==='ensino')campos=F('termo','Sobre o que é','Ex.: responder a objeção antes')+F('texto','Como você explicaria ao seu público','Fale simples, como numa conversa',1,1)+F('exemplo','A comparação ou história que você usaria','É como…',1);
   else if(t==='citacao')campos=F('texto','A frase (curta, uma só)','',1)+F('coment','Por que isso importa para você','',1);
   else if(t==='duvida')campos=F('texto','O que não ficou claro','Escreva a dúvida como pergunta',1);
-  else campos=F('texto',t==='dado'?'O dado ou estudo':'A ideia, com suas palavras',t==='dado'?'Número, fonte e o que ele prova':'O que aprendeu e como usar',1,1);
+  else campos=F('texto',t==='dado'?'O dado ou estudo':'A ideia, com suas palavras',t==='dado'?'Número, fonte e o que ele prova':'O que aprendeu',1,1)+F('exemplo','Um exemplo seu','Da sua vida ou das suas vendas',1)+F('uso','Como vou usar isso?','Na próxima conversa de venda, eu…',1)+(t==='ideia'?aprofundar():'');
+  const origBox=d.orig?`<div class="tip"><b>Trecho capturado</b>${d.fonte?' <span class="mut">· '+esc(d.fonte)+'</span>':''}<p style="margin:6px 0 0">“${esc(d.orig)}”</p>${t!=='citacao'?'<p style="margin:8px 0 0"><b>Agora escreva com suas palavras.</b> É isso que faz você entender e lembrar.</p>':''}</div>`:'';
+  const colar=`<div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-a="colar">Colar trecho copiado</button>${!c.edit?'<button type="button" class="btn sm ghost" data-a="vozini">Anotar falando</button>':''}</div>`;
   const temas=S.temas.map(tm=>{const on=d.dest.some(x=>x===tm.id||x.startsWith(tm.id+'|'));
     return `<div style="margin-top:8px"><button type="button" class="chip" data-a="dtema" data-v="${esc(tm.id)}" aria-pressed="${on}"><span class="dot" style="background:${tm.cor};display:inline-block;margin-right:6px"></span>${esc(tm.nome)}</button>
     ${on?tm.grupos.map(g=>`<div class="mut" style="margin:8px 0 4px">${esc(g.nome)}</div><div class="chips">${g.itens.map(it=>`<button type="button" class="chip" data-a="ditem" data-v="${esc(tm.id+'|'+it)}" aria-pressed="${d.dest.includes(tm.id+'|'+it)}">${esc(it)}</button>`).join('')}</div>`).join(''):''}</div>`}).join('');
   return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${c.edit?'Editar anotação':'Nova anotação'}</h3><button class="btn ghost sm" data-a="closecap">Cancelar</button></div>
-  <label for="cf-livro">Livro</label><select class="f" id="cf-livro" data-f="livro"><option value="">Escolha o livro…</option>${capturaSel().map(b=>`<option value="${esc(b.id)}" ${b.id===d.livro?'selected':''}>${b.status==='lendo'?'● ':''}${esc(b.t)}</option>`).join('')}</select>
+  <label for="cf-livro">Fonte</label><select class="f" id="cf-livro" data-f="livro"><option value="">Escolha a fonte…</option><option value="__new">+ Cadastrar uma fonte nova…</option>${capturaSel().map(b=>`<option value="${esc(b.id)}" ${b.id===d.livro?'selected':''}>${b.status==='lendo'?'● ':''}${esc(b.t)}</option>`).join('')}</select>
   <label>Tipo</label><div class="chips">${TIPOS.filter(x=>x[0]!=='recorda'||t==='recorda').map(([k,l])=>`<button type="button" class="chip" data-a="ctipo" data-v="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+  <div class="mut" style="margin-top:8px">${esc((TIPO_HELP[t]||[''])[0])} ${(TIPO_HELP[t]||['',''])[1]?`<button type="button" class="link" data-a="verex" style="min-height:0;padding:0">${S.verex?'Esconder exemplo':'Ver exemplo'}</button>`:''}</div>
+  ${S.verex&&(TIPO_HELP[t]||['',''])[1]?`<div class="tip" style="margin-top:8px"><b>Exemplo:</b> ${esc(TIPO_HELP[t][1])}</div>`:''}
+  ${colar}${origBox}
   ${campos}
-  <label for="cf-pag">Página</label><input class="f" id="cf-pag" data-f="pag" inputmode="numeric" style="max-width:140px" value="${esc(d.pag||'')}">
+  <div class="mut" style="margin-top:12px">Dica: digite <b>@</b> em qualquer campo para ligar com outra fonte.</div>
+  <div id="sugest">${sugestHTML()}</div>
+  <label for="cf-pag">${esc(pagL(livro(d.livro)))}</label><input class="f" id="cf-pag" data-f="pag" ${pagL(livro(d.livro))==='Trecho'?'':'inputmode="numeric"'} style="max-width:140px" value="${esc(d.pag||'')}">
   ${t!=='acao'?`<label class="row" style="gap:10px;margin-top:16px"><input type="checkbox" data-f="revisar" ${d.revisar?'checked':''} style="width:22px;height:22px;accent-color:var(--gold)"> Trazer para revisão</label>
   ${d.revisar?F('pergunta','Pergunta para você responder na revisão <small>(opcional)</small>',t==='conceito'?'Ex.: Por que avisar a objeção antes funciona?':'Ex.: Qual é o passo que o autor recomenda para…?'):''}`:''}
   <label>Para onde vai <small>(pode marcar vários temas)</small></label>${temas}
   <label for="cf-tags">Palavras-chave <small>(separe por vírgula)</small></label><input class="f" id="cf-tags" data-f="tags" placeholder="preço, confiança" value="${esc(d.tags||'')}">
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri" data-a="savecap">Salvar anotação</button></div></div>`}
-function revFront(n){const b=livro(n.livro);
-  if(n.pergunta)return n.pergunta;
+function revFront(n){const b=livro(n.livro),k=(n.rev&&n.rev.n)||0;
+  if(n.pergunta&&k%3!==2)return n.pergunta;
+  if(n.publico&&k%2===1)return `Explique “${n.termo||n.texto.slice(0,60)}” para o seu público, com uma comparação do dia a dia.`;
+  if(n.porque&&k%3===2)return `Por que “${n.termo||n.texto.slice(0,60)}” funciona? Explique o porquê.`;
+  if(n.tipo==='ensino')return `Como você explicaria “${n.termo||'isto'}” ao seu público?`;
+  if(n.tipo==='super')return `Que ideia sua junta ${n.liga||'mais de um livro'}?`;
+  if(n.tipo==='recorda'&&n.cap)return `O que você lembra de “${n.cap}”, de “${b?b.t:'?'}”? Diga a ideia central em uma frase e depois o resto.`;
   if(n.tipo==='conceito')return `O que é “${n.termo||'este conceito'}”? Explique com suas palavras e dê um exemplo.`;
   if(n.tipo==='recorda')return `O que você lembra da sua leitura de “${b?b.t:'?'}”${n.pag?' até a página '+n.pag:''}?`;
   if(n.tipo==='citacao')return `Que frase de “${b?b.t:'?'}” você guardou${(n.tags||[]).length?' sobre '+n.tags.join(', '):''}? Por que ela importa?`;
@@ -344,7 +499,7 @@ function vRevisar(){
   const R=S.rev;
   if(!R||R.i>=R.ids.length){const q=paraRevisar().length,fut=S.notas.filter(n=>n.rev).sort((a,b)=>a.rev.due-b.rev.due)[0];
     return `<h2 style="font-family:Georgia,serif">Revisar</h2>
-    ${R&&R.ids.length?`<div class="card" style="border-left-color:var(--moss)"><b>Feito! ${R.done} revisões hoje.</b><p class="mut">Seu cérebro guardou melhor o que você puxou da memória agora.</p></div>`:''}
+    ${R&&R.ids.length?`<div class="card" style="border-left-color:var(--moss)"><b>Feito! ${R.done} revisões hoje.</b><p class="mut">Seu cérebro guardou melhor o que você puxou da memória agora. Amanhã tem mais: volte para manter a sequência.</p></div>`:''}
     ${q?`<div class="hero"><h2>${q} para revisar hoje</h2><p>Leia a pergunta, tente responder sem olhar e só depois vire o cartão.</p><div class="row"><button class="btn pri" data-a="revini">Começar</button></div></div>`:`<div class="empty">Nada para revisar agora.${fut?' Próxima revisão: '+new Date(fut.rev.due).toLocaleDateString('pt-BR')+'.':' Marque "Trazer para revisão" nas anotações.'}</div>`}
     ${tecnicas(false)}`}
   const n=S.notas.find(x=>x.id===R.ids[R.i]);if(!n){R.i++;return vRevisar()}
@@ -362,7 +517,7 @@ function vAcoes(){
   const A=S.notas.filter(n=>n.tipo==='acao');
   return `<h2 style="font-family:Georgia,serif">Do livro para a vida</h2><div class="mut" style="margin-bottom:12px">Conhecimento só vira resultado quando é testado. Mova cada ação até ela virar prática.</div>
   ${A.length?`<div class="cols">${ST.map(([k,l])=>{const L=A.filter(n=>(n.status||'fazer')===k);return `<div class="col"><h4>${l}<span class="mut">${L.length}</span></h4>${L.map(n=>noteCard(n)).join('')||'<div class="mut">Vazio.</div>'}</div>`}).join('')}</div>`
-  :`<div class="empty">Nenhuma ação ainda. Na anotação, escolha o tipo "Ação" e escreva o que vai fazer, quando e onde.</div>`}`}
+  :`<div class="empty">Nenhuma ação ainda. Uma ação diz o que você vai fazer, quando e onde. É o que transforma leitura em resultado.<div style="margin-top:12px"><button class="btn pri" data-a="newacao">+ Criar ação</button></div></div>`}`}
 function vTemas(){
   return `<div class="sec" style="margin-top:0"><h3>Temas</h3><button class="link" data-a="newtema">+ Novo tema</button></div>
   <div class="mut" style="margin-bottom:12px">Um tema junta anotações de vários livros para um objetivo: um curso, um livro que você vai escrever, um estudo ou uma área da vida.</div>
@@ -412,22 +567,25 @@ function vBusca(){const q=S.q.toLowerCase().trim();
 
 /* ---------- render ---------- */
 function render(){
+  if(M)closeM();
+  if(LOCKED){$('tabs').innerHTML='';$('side').innerHTML='';$('right').innerHTML='';$('main').innerHTML=vLock();setTimeout(()=>{const x=$('pin');if(x&&!x.disabled&&document.activeElement!==x)x.focus()},30);return}
+  if(S.onb!=null){$('tabs').innerHTML='';$('side').innerHTML='';$('right').innerHTML='';$('main').innerHTML=vOnb();return}
   $('tabs').innerHTML=vTabs();$('side').innerHTML=vSide();$('right').innerHTML=vRight();
-  const V={hoje:vHoje,livros:vLivros,livro:vLivro,ler:vLer,novo:vNovo,revisar:vRevisar,acoes:vAcoes,temas:vTemas,tema:vTema,ajustes:vAjustes,busca:vBusca};
-  $('main').innerHTML=`<div class="top"><input id="q" type="search" placeholder="Buscar em livros e anotações" value="${esc(S.q)}" aria-label="Buscar">${syncChip()}<button class="btn" data-go="ajustes">Ajustes</button></div>`+(V[S.view]||vHoje)();
-  const cur={livro:'livros',ler:'livros',tema:'temas',busca:''}[S.view]??S.view;
+  const V={hoje:vHoje,livros:vLivros,livro:vLivro,ler:vLer,novo:vNovo,revisar:vRevisar,acoes:vAcoes,temas:vTemas,tema:vTema,ajustes:vAjustes,busca:vBusca,livroform:vLivroForm,caixa:vCaixa,voz:vVoz,ajuda:vAjuda,conexoes:vConexoes};
+  $('main').innerHTML=`<div class="top"><input id="q" type="search" placeholder="Buscar em livros e anotações" value="${esc(S.q)}" aria-label="Buscar">${syncChip()}<button class="btn" data-a="help" aria-label="Ajuda desta tela" aria-pressed="${!!S.help}" style="min-width:44px">?</button><button class="btn" data-go="ajustes">Ajustes</button></div>`+helpCard()+nextCard()+(V[S.view]||vHoje)();
+  const cur={livro:'livros',ler:'livros',livroform:'livros',caixa:'hoje',voz:'hoje',ajuda:'',conexoes:'livros',tema:'temas',busca:''}[S.view]??S.view;
   document.querySelectorAll('#tabs [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===cur));
 }
 function busy(){const a=document.activeElement;return a&&$('main').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q'}
 function soft(){if(busy()){S.pending=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!busy()){S.pending=false;render()}},200));
-function go(v){S.cap=null;S.view=v;if(v!=='tema')S.build=null;render();window.scrollTo(0,0)}
+function go(v){if(S.voz)vozParar();if(REC)try{REC.stop()}catch(e){}S.voz=null;S.cap=null;S.bform=null;S.view=v;if(v!=='tema')S.build=null;render();window.scrollTo(0,0)}
 
 /* ---------- captura ---------- */
-function blank(livroId){const last=localStorage.getItem('forja_last')||'';return{livro:livroId||S.book||last,tipo:'ideia',texto:'',termo:'',simples:'',exemplo:'',liga:'',quando:'',status:'fazer',resultado:'',coment:'',pag:livroId&&livro(livroId)?livro(livroId).pag||'':'',pergunta:'',revisar:true,dest:S.view==='tema'&&S.tema?[S.tema]:[],tags:''}}
+function blank(livroId){const last=localStorage.getItem('forja_last')||'';return{livro:livroId||S.book||last,tipo:'ideia',texto:'',termo:'',simples:'',exemplo:'',liga:'',quando:'',status:'fazer',resultado:'',coment:'',pag:livroId&&livro(livroId)?livro(livroId).pag||'':'',pergunta:'',revisar:true,dest:S.view==='tema'&&S.tema?[S.tema]:[],tags:'',links:[]}}
 function openCap(livroId,editId){
   const o=editId?S.notas.find(n=>n.id===editId):null;
-  S.cap={edit:o?o.id:null,back:S.view,d:o?Object.assign(blank(),o,{dest:[...(o.dest||[])],tags:(o.tags||[]).join(', '),revisar:!!o.rev}):blank(livroId)};
+  S.cap={edit:o?o.id:null,back:S.view,d:o?Object.assign(blank(),o,{dest:[...(o.dest||[])],tags:(o.tags||[]).join(', '),revisar:!!o.rev,links:(o.links||[]).map(L=>Object.assign({},L))}):blank(livroId)};
   S.view='novo';render();window.scrollTo(0,0);
 }
 function saveDraft(){if(!S.cap)return;S.draft={at:Date.now(),edit:S.cap.edit,d:Object.assign({},S.cap.d,{dest:[...S.cap.d.dest]})};try{localStorage.setItem('forja_draft',JSON.stringify(S.draft))}catch(e){}markDirty(15000)}
@@ -435,37 +593,199 @@ function clearDraft(){S.draft={at:Date.now(),d:null};try{localStorage.setItem('f
 function closeCap(){const b=S.cap?S.cap.back:'hoje';S.cap=null;S.view=b==='novo'?'hoje':b;render()}
 function saveCap(){
   const d=S.cap.d,t=d.tipo;
-  if(!d.livro){toast('Escolha o livro.');return}
+  if(!d.livro){toast('Escolha a fonte.');return}
   if(t==='conceito'?!(d.termo.trim()&&d.simples.trim()):!d.texto.trim()){toast(t==='conceito'?'Escreva o termo e a explicação simples.':'Escreva a anotação.');return}
   const o=S.cap.edit?S.notas.find(n=>n.id===S.cap.edit):null;
-  const keep=['texto','termo','simples','exemplo','liga','quando','resultado','coment','pergunta'];
+  const keep=['texto','termo','simples','exemplo','liga','quando','resultado','coment','pergunta','uso','orig','fonte','porque','publico','lacunas','resumo','cap'];
   const n={id:o?o.id:uid(),livro:d.livro,tipo:t,pag:String(d.pag||'').trim(),dest:[...new Set(d.dest)],tags:String(d.tags||'').split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),destaque:o?o.destaque:false,at:o?o.at:Date.now(),up:Date.now()};
   for(const k of keep)if(String(d[k]||'').trim())n[k]=String(d[k]).trim();
+  const lk=linksVivos(n,d.links);if(lk.length)n.links=lk;
   if(t==='acao'){n.status=d.status||'fazer';n.rev=null}else n.rev=d.revisar?(o&&o.rev?o.rev:novoRev()):null;
   S.notas=o?S.notas.map(x=>x.id===n.id?n:x):[...S.notas,n];
   try{localStorage.setItem('forja_last',d.livro)}catch(e){}
   const b=livro(d.livro);if(b&&b.status==='quero'){touch(b).status='lendo'}
-  clearDraft();closeCap();toast(n.rev&&!o?'Salvo. Volta para revisão amanhã.':'Anotação salva.');commit();
+  const cxId=S.cap.inbox;if(cxId){S.caixa=S.caixa.filter(x=>x.id!==cxId);S.dels[cxId]=Date.now()}
+  clearDraft();closeCap();commit();
+  if(cxId&&S.caixa.length){toast('Salvo. Próximo trecho: faltam '+S.caixa.length+'.');procInbox(S.caixa.slice().sort((a,b)=>a.at-b.at)[0].id)}
+  else{toast(n.rev&&!o?'Salvo. Volta para revisão amanhã.':'Anotação salva.');
+    const outras=[...new Set((n.links||[]).map(L=>L.b).filter(x=>x!==n.livro))];
+    if(!o&&outras.length&&n.tipo!=='super')S.next={msg:`Essa anotação liga ${outras.length+1} fontes. Quer transformar numa Super insight, a sua ideia juntando as duas?`,a:'mksuper',id:n.id,label:'Criar Super insight'};
+    else if(!o&&n.uso&&n.tipo!=='acao')S.next={msg:'Você escreveu como vai usar isso. Quer transformar em uma ação com dia e lugar?',a:'mkacao',id:n.id,label:'Criar ação'};
+    else if(!o&&n.tipo==='acao')S.next={msg:'Ação criada. Ela fica em Ações até virar prática. Quando testar, registre o resultado.',a:'goacoes',label:'Ver ações'};
+    if(S.next)render()}
 }
+
+/* ---------- caixa de entrada, ditado e voz ---------- */
+const MIC_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let REC=null,MICF=null;
+function addCaixa(texto,fonte){texto=String(texto||'').trim();if(!texto)return false;S.caixa=[...S.caixa,{id:'cx'+uid(),texto:texto.slice(0,8000),fonte:String(fonte||'').trim().slice(0,300),at:Date.now(),up:Date.now()}];commit();return true}
+function acharLivro(txt){const t=String(txt||'').toLowerCase();let best=null;for(const b of S.livros){const k=b.t.toLowerCase();if(k.length>3&&t.includes(k)&&(!best||k.length>best.t.length))best=b}return best}
+function procInbox(id){const x=S.caixa.find(c=>c.id===id);if(!x)return;const b=acharLivro(x.fonte+' '+x.texto);
+  const d=Object.assign(blank(b?b.id:''),{orig:x.texto,fonte:x.fonte,tipo:'ideia'});S.cap={edit:null,back:'caixa',inbox:id,d};S.view='novo';render();window.scrollTo(0,0)}
+async function lerClipboard(){try{const t=await navigator.clipboard.readText();if(!t||!t.trim()){toast('Nada copiado no momento.');return null}return t}catch(e){toast('O navegador não deixou ler o que foi copiado. Segure o campo e escolha Colar.');return null}}
+function SRc(){return window.SpeechRecognition||window.webkitSpeechRecognition}
+function ouvir(onText,onEnd,continuo){const SR=SRc();if(!SR){toast('Este navegador não tem ditado. Use o microfone do teclado.');return null}
+  if(!navigator.onLine)toast('O ditado do navegador precisa de internet. Sem internet, use o microfone do teclado.');
+  const r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=!!continuo;let fin='';
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}onText(fin,it)};
+  r.onerror=ev=>{toast(ev.error==='not-allowed'?'Permita o uso do microfone para A Forja.':ev.error==='network'?'Sem internet para o ditado. Use o microfone do teclado.':ev.error==='no-speech'?'Não ouvi nada. Tente de novo.':'O ditado parou.')};
+  r.onend=()=>onEnd();try{r.start()}catch(e){return null}return r}
+function micToggle(f){if(REC){REC.stop();return}
+  const base=(S.cap.d[f]||'').trimEnd();
+  REC=ouvir((fin,it)=>{const v=(base?base+' ':'')+fin+it;S.cap.d[f]=v;const el=$('cf-'+f);if(el)el.value=v},()=>{REC=null;MICF=null;saveDraft();render()},true);
+  if(REC){MICF=f;render()}}
+function falar(txt,depois){try{if(!('speechSynthesis' in window)){depois&&depois();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';u.rate=1;u.onend=()=>depois&&depois();u.onerror=()=>depois&&depois();speechSynthesis.speak(u)}catch(e){depois&&depois()}}
+function vozPergunta(auto){const V=S.voz,q=VOZQ[V.tipo][V.i];falar(q[1],()=>{if(auto&&S.voz===V&&SRc())vozOuvir()})}
+function vozOuvir(){const V=S.voz;if(V.rec){V.rec.stop();return}const f=VOZQ[V.tipo][V.i][0],base=(V.ans[f]||'').trimEnd();
+  V.rec=ouvir((fin,it)=>{V.ans[f]=(base?base+' ':'')+fin+it;const el=$('vz-ans');if(el)el.value=V.ans[f]},()=>{V.rec=null;V.ouvindo=false;if(S.view==='voz')render()},false);
+  if(V.rec){V.ouvindo=true;render()}}
+function vozParar(){const V=S.voz;if(V&&V.rec)try{V.rec.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function handleLaunch(){const q=new URLSearchParams(location.search);if(!q.toString())return;
+  const text=q.get('text')||'',title=q.get('title')||'',url=q.get('url')||'',acao=q.get('acao')||'',nova=q.get('nova')||'';
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  const corpo=[text,(!text&&title)?title:''].filter(Boolean).join('\n').trim()||nova;
+  const fonte=[text&&title?title:'',url&&!corpo.includes(url)?url:''].filter(Boolean).join(' · ');
+  if(corpo){if(addCaixa(corpo||url,fonte)){S.view='caixa';setTimeout(()=>toast('Guardado na caixa de entrada.'),400)}return}
+  if(url){addCaixa(url,title);S.view='caixa';return}
+  if(acao==='nova')setTimeout(()=>openCap(''),50);
+  else if(acao==='ditar'){S.voz={i:-1,tipo:'conceito',livro:localStorage.getItem('forja_last')||'',ans:{}};S.view='voz'}
+  else if(acao==='caixa')S.view='caixa';
+}
+
+/* ---------- autoguia ---------- */
+const HELP={
+ hoje:['Hoje','O resumo do seu dia: o que revisar, o que está lendo, as ações em andamento e o que chegou na caixa de entrada.','Comece pelo que está em destaque. Se houver revisão, faça primeiro: são poucos minutos.'],
+ livros:['Biblioteca','Todos os seus livros. Marque como Lendo os que estão em andamento.','Toque num livro para ver as anotações dele e abrir o Modo leitura.'],
+ livro:['Ficha do livro','As anotações, as perguntas e as sessões de leitura deste livro.','Use o Modo leitura a cada capítulo: é onde as técnicas de memória acontecem.'],
+ ler:['Modo leitura','Um capítulo por vez, em 5 passos: prever, ler, fechar o livro e lembrar, conferir, ensinar e aplicar.','Não pule o passo 3. Lembrar sem olhar é o que mais fixa.'],
+ novo:['Nova anotação','Registre o que aprendeu com as suas palavras. Escolha o tipo e veja o exemplo de cada um.','Copiar o livro não fixa. Explicar como para um amigo de 12 anos, sim.'],
+ revisar:['Revisar','As anotações voltam no tempo certo, como perguntas. Tente responder sem olhar antes de virar o cartão.','Seja honesto na nota: é ela que decide quando o cartão volta.'],
+ acoes:['Ações','O que você decidiu fazer com o que leu. Cada ação anda de A fazer até Virou prática.','Quando testar, registre o resultado em Editar.'],
+ temas:['Temas','Um tema junta anotações de vários livros para um objetivo: um curso, um estudo, uma área da vida.','Crie um tema para cada projeto em que você quer usar as leituras.'],
+ tema:['Tema','As gavetas do tema, quantas anotações cada uma tem e o que você criou com elas.','Gaveta com pouca coisa? É sinal de onde ler mais.'],
+ caixa:['Caixa de entrada','Trechos que você guardou de outros apps, esperando para virar anotação.','Processe com calma: o trecho vira base e você escreve com suas palavras.'],
+ voz:['Anotar falando','O app faz as perguntas em voz alta e você responde falando.','Bom para anotar caminhando ou com o livro na mão.'],
+ ajustes:['Ajustes','Backup no Drive, senha, criptografia e inteligência artificial opcional.','Ative o Drive e a senha logo no começo.'],
+ busca:['Busca','Procura em todos os livros e anotações.','Use palavras-chave nas anotações para achar mais rápido.'],
+ livroform:['Livro','Cadastre ou edite um livro.','O título basta. O resto é opcional.'],
+ conexoes:['Conexões','O mapa de como as suas fontes conversam: quem confirma, completa ou contradiz quem.','Contradições são a melhor pauta de conteúdo: mostram onde você precisa formar a sua opinião.'],
+ ajuda:['Central de ajuda','Como usar, as técnicas de memória, o glossário e as perguntas frequentes.','']};
+function helpCard(){if(!S.help)return'';const h=HELP[S.view]||HELP.hoje;return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><b>${esc(h[0])}</b><button class="btn ghost sm" data-a="help">Fechar</button></div><p>${esc(h[1])}</p>${h[2]?`<p class="mut"><b>Dica:</b> ${esc(h[2])}</p>`:''}<button class="link" data-go="ajuda" style="padding:0;min-height:32px">Abrir a central de ajuda</button></div>`}
+function nextCard(){const n=S.next;if(!n)return'';return `<div class="card" style="border-left-color:var(--moss);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div>${esc(n.msg)}</div><div class="row">${n.a?`<button class="btn pri sm" data-a="nextgo">${esc(n.label)}</button>`:''}<button class="btn ghost sm" data-a="nextok">Agora não</button></div></div>`}
+const real=x=>!x.demo;
+function trilhaItens(){return[
+ ['livro','Marcar um livro como Lendo',S.livros.some(b=>real(b)&&b.status==='lendo'),'addbook'],
+ ['nota','Fazer a primeira anotação com suas palavras',S.notas.some(n=>real(n)&&n.tipo!=='recorda'),'new'],
+ ['ler','Ler um capítulo no Modo leitura',S.sessoes.length>0,'golivros'],
+ ['rev','Fazer a primeira revisão',Object.keys(S.revlog).length>0,'gorevisar'],
+ ['acao','Criar a primeira ação',S.notas.some(n=>real(n)&&n.tipo==='acao'),'newacao'],
+ ['drive','Conectar o Google Drive',!!(typeof D!=='undefined'&&D.on),'goajustes'],
+ ['senha','Ativar a senha de abertura',!!PIN,'goajustes']]}
+function trilha(){if(localStorage.getItem('forja_trilha_off'))return'';const T=trilhaItens(),ok=T.filter(x=>x[2]).length;if(ok===T.length)return'';
+  return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><b>Primeiros passos · ${ok} de ${T.length}</b><button class="btn ghost sm" data-a="trilhaoff">Esconder</button></div>
+  <div class="bar" style="margin:10px 0 12px"><i style="width:${ok/T.length*100}%"></i></div>
+  ${T.map(([k,l,d,a])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span style="${d?'color:var(--mut);text-decoration:line-through':''}">${d?'✓ ':''}${esc(l)}</span>${d?'':`<button class="btn sm" data-a="${a}">Fazer</button>`}</div>`).join('')}</div>`}
+function vOnb(){const st=S.onb;
+  const dots=`<div class="row" style="justify-content:center;gap:6px;margin:18px 0">${[0,1,2,3].map(i=>`<span style="width:${i===st?22:8}px;height:8px;border-radius:4px;background:${i===st?'var(--gold)':'var(--line)'}"></span>`).join('')}</div>`;
+  const nav=(lbl)=>`<div class="row" style="justify-content:space-between;margin-top:18px">${st>0?'<button class="btn ghost" data-a="onbprev">Voltar</button>':'<button class="link" data-a="onbskip">Pular</button>'}<button class="btn pri" data-a="${st<3?'onbnext':'onbfim'}">${lbl}</button></div>`;
+  const wrap=c=>`<div style="max-width:560px;margin:6vh auto 0">${dots}<div class="card" style="border-left-color:var(--gold)">${c}</div></div>`;
+  if(st===0)return wrap(`<div class="brand" style="padding:0 0 10px"><i>F</i><b>A Forja</b></div><h2 style="font-family:Georgia,serif;font-size:28px;margin:6px 0 10px">Leitura que vira conhecimento e ação.</h2><p>A Forja ajuda você a entender de verdade o que lê, lembrar por muito tempo, aplicar na vida e ensinar ao seu público.</p><ul style="line-height:1.8;padding-left:20px"><li>Anote com as suas palavras</li><li>Revise no momento certo</li><li>Transforme ideias em ações</li><li>Funciona sem internet</li></ul>${nav('Como funciona')}`);
+  if(st===1)return wrap(`<h2 style="font-family:Georgia,serif;font-size:26px;margin:0 0 12px">O ciclo da Forja</h2>${[['1','Ler com propósito','Antes do capítulo, você tenta prever o que ele vai dizer.'],['2','Anotar com suas palavras','Conceitos, insights e ações, explicados do seu jeito.'],['3','Lembrar e revisar','Fecha o livro, lembra sem olhar, e o app traz de volta na hora certa.'],['4','Aplicar e ensinar','Cada ideia vira ação e uma explicação para o seu público.']].map(([n,t,d])=>`<div class="step" style="margin:12px 0"><i>${n}</i><div><b>${t}</b><div class="mut">${d}</div></div></div>`).join('')}${nav('Por que funciona')}`);
+  if(st===2)return wrap(`<h2 style="font-family:Georgia,serif;font-size:26px;margin:0 0 12px">Por que funciona</h2><p>Cada parte da Forja usa uma técnica que a ciência da aprendizagem já testou:</p><ul style="line-height:1.7;padding-left:20px"><li><b>Prever antes de ler</b> faz você prestar mais atenção.</li><li><b>Lembrar sem olhar</b> fixa mais do que reler.</li><li><b>Revisar espaçado</b> vence estudar tudo de uma vez.</li><li><b>Explicar e ensinar</b> mostra se você entendeu.</li><li><b>Planejar quando e onde</b> faz a ação acontecer.</li></ul>${nav('Vamos começar')}`);
+  return wrap(`<h2 style="font-family:Georgia,serif;font-size:26px;margin:0 0 6px">Vamos preparar a sua Forja</h2><p class="mut">Leva 30 segundos. Dá para mudar tudo depois.</p>
+  <label for="onb-livro">Que livro você está lendo agora?</label><select class="f" id="onb-livro"><option value="">Escolher depois</option><option value="__novo">Outro livro (digitar)</option>${S.livros.filter(real).slice().sort((a,b)=>a.t.localeCompare(b.t,'pt')).map(b=>`<option value="${esc(b.id)}">${esc(b.t)}</option>`).join('')}</select>
+  <input class="f" id="onb-novo" placeholder="Título do livro" style="margin-top:8px">
+  <label>Para que você lê?</label><div class="chips">${[['curso','Criar curso e ensinar'],['estudo','Estudar'],['vida','Vida e hábitos']].map(([k,l])=>`<button class="chip" data-a="onbobj" data-v="${k}" aria-pressed="${S.onbObj===k}">${l}</button>`).join('')}</div>
+  <label class="row" style="gap:10px;margin-top:16px;font-weight:400"><input type="checkbox" id="onb-demo" checked style="width:22px;height:22px;accent-color:var(--gold)"> Mostrar um exemplo pronto para explorar</label>
+  ${nav('Começar a usar')}`)}
+function seedDemo(){const now=Date.now(),bid='demo-livro';if(S.livros.some(b=>b.id===bid))return;
+  S.livros=[...S.livros,{id:bid,t:'Livro de exemplo: como as pessoas decidem',a:'A Forja',e:'Exemplo',s:'',u:'',status:'lendo',pag:'42',total:'200',perguntas:[],obj:'ver como a Forja funciona',demo:true,at:now,up:now}];
+  S.notas=[...S.notas,
+   {id:'demo-c1',demo:true,livro:bid,tipo:'conceito',termo:'Inoculação',simples:'Falar de uma objeção fraca antes, já com a resposta, deixa a pessoa mais firme quando a objeção forte aparecer. Funciona como uma vacina.',exemplo:'Falei do preço antes do cliente perguntar e ele não se assustou no fim.',uso:'Abrir a próxima conversa com a pré-objeção de preço.',publico:'É como o médico avisar que a injeção arde um pouco: quando arde, ninguém se assusta.',pag:'12',tags:['objeção'],dest:[SC,SC+'|3. Neutralizar'],rev:{due:now,int:0,ease:2.5,n:0},at:now,up:now},
+   {id:'demo-i1',demo:true,livro:bid,tipo:'ideia',texto:'O que o cliente pensa um minuto antes da proposta muda como ele recebe o preço.',exemplo:'Quando começo perguntando sobre o prejuízo atual, o preço parece menor.',uso:'Começar as conversas pelo custo de ficar parado.',pag:'30',tags:['pré-suasão'],dest:[SC],rev:{due:now,int:0,ease:2.5,n:0},at:now,up:now},
+   {id:'demo-a1',demo:true,livro:bid,tipo:'acao',texto:'Testar a pré-objeção de preço em 3 conversas',quando:'Esta semana, depois das perguntas de diagnóstico',status:'fazer',pag:'',tags:[],dest:[SC],rev:null,at:now,up:now}];
+  persist()}
+function demoOff(){const ids=new Set([...S.livros.filter(b=>b.demo).map(b=>b.id),...S.notas.filter(n=>n.demo).map(n=>n.id)]);const now=Date.now();ids.forEach(i=>S.dels[i]=now);S.livros=S.livros.filter(b=>!b.demo);S.notas=S.notas.filter(n=>!n.demo);commit()}
+function onbFim(){const sel=($('onb-livro')||{}).value||'',novo=(($('onb-novo')||{}).value||'').trim(),demo=($('onb-demo')||{}).checked,now=Date.now();
+  if(sel==='__novo'&&novo){S.livros=[...S.livros,{id:'c'+uid(),t:novo,a:'',e:'',s:'',u:'',status:'lendo',pag:'',total:'',perguntas:[],obj:'',at:now,up:now}]}
+  else if(sel&&sel!=='__novo'){const b=livro(sel);if(b){b.status='lendo';touch(b)}}
+  const o=S.onbObj;if(o==='estudo'||o==='vida'){const nm=o==='estudo'?'Meus estudos':'Minha vida';if(!S.temas.some(t=>t.nome===nm)){const m=MODELOS[o];S.temas=[...S.temas,{id:'t'+uid(),nome:nm,cor:PAL[S.temas.length%PAL.length],modelo:o,grupos:JSON.parse(JSON.stringify(m.grupos)),formatos:[...m.formatos],desc:'',at:now,up:now}]}}
+  if(demo)seedDemo();
+  localStorage.setItem('forja_onb','1');S.onb=null;S.view='hoje';commit();render();window.scrollTo(0,0);toast('Pronto. Toque em ? em qualquer tela para ver como ela funciona.')}
+const GLOSS=[['Conceito','Um termo ou ideia-chave do livro, explicado com as suas palavras.'],['Insight','Algo que você percebeu lendo e pode usar.'],['Super insight','Uma ideia sua que junta dois ou mais livros. É a base do seu conteúdo autoral.'],['Para o público','Como você explicaria uma ideia para quem te acompanha, com uma comparação do dia a dia.'],['Ação','O que você vai fazer, quando e onde.'],['Recordação','O que você lembrou depois de fechar o livro, com o que tinha esquecido.'],['Previsão','O que você achou que o capítulo ia dizer, antes de ler.'],['Revisão espaçada','O app traz cada anotação de volta em intervalos cada vez maiores: 1 dia, 3 dias, uma semana, um mês.'],['Caixa de entrada','Trechos guardados de outros apps, esperando virar anotação.'],['Tema e gavetas','Um tema junta anotações de vários livros para um objetivo. As gavetas são as partes dele.'],['Modo leitura','O roteiro de 5 passos para estudar um capítulo, aula ou episódio e lembrar dele.'],['Fonte','Qualquer coisa de onde você tira conhecimento: livro, curso, vídeo do YouTube, podcast, aula ao vivo, pesquisa, artigo, documento ou copy.'],['Menção (@)','Digitar @ numa anotação liga ela a outra fonte. Você diz se confirma, contradiz, completa ou é exemplo.'],['Conexões','O mapa de ligações entre as fontes. Mostra o que conversa com o quê e onde os autores discordam.'],['Documento final','Um arquivo único, em Word ou Markdown, com tudo o que você anotou, organizado pelas partes do tema e com a fonte de cada ideia.']];
+const FAQ=[['Preciso de internet?','Não. Tudo funciona offline. A internet só é usada para o backup no Drive, o ditado do navegador e a IA opcional.'],['Onde ficam meus dados?','No seu aparelho. Com o Drive conectado, também numa pasta A Forja no seu Google Drive.'],['E se eu trocar de celular?','Instale o app no novo celular, conecte o mesmo Google Drive e toque em Restaurar do Drive.'],['Esqueci a senha de abertura. E agora?','Na tela da senha, toque em Esqueci a senha. Os dados deste aparelho são apagados e voltam do Drive.'],['Esqueci a senha do backup.','Não há como recuperar. Por isso, anote essa senha num lugar seguro.'],['Como guardar um trecho do Kindle ou do navegador?','Toque em Compartilhar no outro app e escolha A Forja. O trecho vai para a caixa de entrada.'],['O microfone não funciona.','O ditado do navegador precisa de internet e de permissão do microfone. Sem internet, use o microfone do teclado.'],['Como levo tudo para o Obsidian?','Em Ajustes, toque em Cofre do Obsidian. Descompacte o arquivo e, no Obsidian, escolha Abrir pasta como cofre. Os links entre fontes e anotações já funcionam. A pasta A Forja no seu Google Drive também é um cofre pronto.'],['Como gero o documento de tudo o que estudei?','Em Ajustes, toque em Documento final (Word ou .md). Ele junta todas as fontes, organizadas pelas partes do tema escolhido, e já traz um pedido pronto para colar numa IA.'],['Posso anotar vídeos, cursos e podcasts?','Sim. Ao adicionar uma fonte, escolha o tipo. O app troca página por minuto, aula ou trecho, conforme o tipo.'],['Quando a anotação volta para revisão?','No dia seguinte e depois em intervalos maiores. Errar faz ela voltar mais cedo; acertar fácil, mais tarde.']];
+function vAjuda(){return `<h2 style="font-family:Georgia,serif;margin-bottom:12px">Central de ajuda</h2>
+  <div class="card" style="border-left-color:var(--gold)"><b>Como usar em 4 passos</b><ol style="line-height:1.8;padding-left:20px;margin:8px 0 0"><li>Marque um livro como Lendo e abra o Modo leitura a cada capítulo.</li><li>Anote com as suas palavras: conceitos, insights e ações.</li><li>Faça as revisões do dia, sem olhar a resposta antes.</li><li>Leve as ações para a vida e as explicações para o seu público.</li></ol><div class="row" style="margin-top:12px"><button class="btn sm" data-a="onbagain">Ver as boas-vindas de novo</button>${S.livros.some(b=>b.demo)?'':'<button class="btn sm ghost" data-a="demoon">Mostrar exemplo pronto</button>'}</div></div>
+  ${tecnicas(false)}
+  <details class="how" open><summary>Glossário</summary><dl style="margin:8px 0">${GLOSS.map(([t,d])=>`<dt style="font-weight:700;margin-top:10px">${esc(t)}</dt><dd style="margin:2px 0 0;color:var(--mut)">${esc(d)}</dd>`).join('')}</dl></details>
+  <details class="how"><summary>Perguntas frequentes</summary>${FAQ.map(([q,a])=>`<div style="margin-top:10px"><b>${esc(q)}</b><div class="mut">${esc(a)}</div></div>`).join('')}</details>`}
 
 /* ---------- eventos ---------- */
 function onInput(e){const t=e.target;
+  if(t.dataset.f||t.dataset.l)mentionCheck(t);
+  if(S.cap&&t.dataset.f&&t.tagName!=='SELECT'){clearTimeout(SUGT);SUGT=setTimeout(()=>{const x=$('sugest');if(x&&S.cap)x.innerHTML=sugestHTML()},600)}
   if(t.id==='q'){S.q=t.value;S.view=S.q.trim()?'busca':(S.view==='busca'?'hoje':S.view);const p=t.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(x){}return}
+  if(t.dataset.l){S.ler=S.ler||{};S.ler[t.dataset.l]=t.value;try{localStorage.setItem('forja_ler',JSON.stringify(S.ler))}catch(x){}return}
+  if(S.voz&&t.dataset.vz){S.voz.ans[t.dataset.vz]=t.value;return}
+  if(S.bform&&t.dataset.bf){S.bform.d[t.dataset.bf]=t.value;return}
+  if(S.cap&&t.dataset.f==='livro'&&t.value==='__new'){openBookForm(null,'novo');return}
   if(S.cap&&t.dataset.f){const f=t.dataset.f;S.cap.d[f]=t.type==='checkbox'?t.checked:t.value;saveDraft();if(f==='revisar'||f==='livro')render();return}
   if(S.build&&t.id==='bfoco')S.build.foco=t.value;
   if(S.build&&t.id==='bout')S.build.out=t.value;
 }
 function onChange(e){const t=e.target;
+  if(t.id==='exptema'){S.expTema=t.value;return}
   if(t.id==='rest'&&t.files[0]){restoreFile(t.files[0]);t.value='';return}
   if(t.id==='gauto'){D.auto=t.checked;saveD();toast(D.auto?'Backup automático ligado.':'Backup automático desligado.');if(D.auto&&DIRTY)schedule(1000);return}
   if(t.dataset.b&&S.book){const b=livro(S.book);if(b){touch(b)[t.dataset.b]=t.value.trim();if(t.dataset.b==='status'&&t.value==='lido'&&b.total)b.pag=b.total;commit();if(t.dataset.b==='status')render()}return}
   if(t.dataset.a==='bpick'&&S.build){const B=S.build,v=t.value;if(t.checked&&B.sel.length>=15){t.checked=false;toast('Máximo de 15 anotações.');return}B.sel=t.checked?[...B.sel,v]:B.sel.filter(x=>x!==v);render();return}
 }
-function onClick(e){
+async function onClick(e){
   const g=e.target.closest('[data-go]');if(g){if(S.view==='revisar'&&g.dataset.go!=='revisar')S.rev=null;go(g.dataset.go);return}
   const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;
   const a=t.dataset.a,id=t.dataset.id,v=t.dataset.v,d=S.cap&&S.cap.d;
+  if(LOCKED&&!['unlock','forgotpin','wipe'].includes(a))return;
   switch(a){
+  case'unlock':unlock();break;
+  case'forgotpin':$('forgot').innerHTML=`<div class="card" style="text-align:left;margin-top:12px"><p>A senha não pode ser recuperada. Se você usa o backup no Google Drive, pode apagar os dados deste aparelho e trazer tudo de volta do Drive depois.</p><button class="btn ghost" data-a="wipe" style="margin-top:8px">Apagar dados deste aparelho</button></div>`;break;
+  case'wipe':if(t.dataset.sure){['forja_data','forja_draft','forja_sess','forja_pin','forja_last','forja_dirty'].forEach(k=>localStorage.removeItem(k));location.reload()}else{t.dataset.sure=1;t.textContent='Confirmar: apagar e recomeçar'}break;
+  case'pinon':case'pinsave':case'pinoff':pinAction(a,t);break;
+  case'encon':case'encoff':case'encopen':encAction(a);break;
+  case'mic':micToggle(v);break;
+  case'help':S.help=!S.help;render();if(S.help)window.scrollTo(0,0);break;
+  case'nextok':S.next=null;render();break;
+  case'nextgo':{const n=S.next;S.next=null;if(n.a==='new')openCap(S.book||'');else if(n.a==='mkacao'){const o=S.notas.find(x=>x.id===n.id);openCap(o?o.livro:'');S.cap.d.tipo='acao';S.cap.d.revisar=false;if(o){S.cap.d.texto=o.uso||'';S.cap.d.dest=[...(o.dest||[])]}render()}else if(n.a==='goacoes')go('acoes');
+    else if(n.a==='mksuper'){const o=S.notas.find(x=>x.id===n.id);if(!o)break;openCap(o.livro);const D=S.cap.d,b=livro(o.livro),me={b:o.livro,n:o.id,r:'completa',l:b.t+' › '+noteLabel(o)};
+      const L=[me,...(o.links||[]).filter(x=>x.b!==o.livro).map(x=>Object.assign({},x))];D.tipo='super';D.liga=L.map(x=>'@'+x.l).join(' + ')+' ';D.links=L;D.dest=[...(o.dest||[])];D.uso=o.uso||'';render()}
+    break}
+  case'newacao':openCap(S.book||'');S.cap.d.tipo='acao';S.cap.d.revisar=false;render();break;
+  case'golivros':go('livros');break;
+  case'gorevisar':go('revisar');break;
+  case'goajustes':go('ajustes');break;
+  case'trilhaoff':localStorage.setItem('forja_trilha_off','1');render();break;
+  case'demooff':demoOff();render();toast('Exemplo apagado.');break;
+  case'demoon':seedDemo();commit();go('hoje');toast('Exemplo adicionado. Dá para apagar na tela Hoje.');break;
+  case'onbnext':S.onb++;render();window.scrollTo(0,0);break;
+  case'onbprev':S.onb--;render();break;
+  case'onbskip':localStorage.setItem('forja_onb','1');S.onb=null;render();break;
+  case'onbobj':S.onbObj=v;document.querySelectorAll('[data-a=onbobj]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));break;
+  case'onbfim':onbFim();break;
+  case'onbagain':S.onb=0;render();window.scrollTo(0,0);break;
+  case'verex':S.verex=!S.verex;render();break;
+  case'colar':{const x=await lerClipboard();if(x&&S.cap){S.cap.d.orig=x.trim();if(S.cap.d.tipo==='citacao'&&!S.cap.d.texto)S.cap.d.texto=x.trim();saveDraft();render()}break}
+  case'colarcx':{const x=await lerClipboard();if(x&&addCaixa(x,'')){toast('Guardado na caixa de entrada.');render()}break}
+  case'proc':procInbox(id);break;
+  case'proc1':{const f=S.caixa.slice().sort((a,b)=>a.at-b.at)[0];if(f)procInbox(f.id);break}
+  case'delcx':if(t.dataset.sure){S.caixa=S.caixa.filter(x=>x.id!==id);S.dels[id]=Date.now();commit();render()}else{t.dataset.sure=1;t.textContent='Confirmar'}break;
+  case'vozini':{if(S.cap&&!S.cap.edit){clearDraft()}S.cap=null;S.voz={i:-1,tipo:'conceito',livro:(S.book&&livro(S.book))?S.book:(localStorage.getItem('forja_last')||''),ans:{}};S.view='voz';render();window.scrollTo(0,0);break}
+  case'voztipo':S.voz.tipo=v;render();break;
+  case'vozgo':{const V=S.voz;V.livro=$('vz-livro').value;if(!V.livro){toast('Escolha o livro.');return}V.i=0;render();vozPergunta(true);break}
+  case'vozfala':vozOuvir();break;
+  case'vozrep':vozParar();vozPergunta(false);break;
+  case'voznext':vozParar();S.voz.i++;render();vozPergunta(true);break;
+  case'vozprev':vozParar();S.voz.i--;render();break;
+  case'vozsair':vozParar();S.voz=null;go('hoje');break;
+  case'vozfim':{vozParar();const V=S.voz;const d=Object.assign(blank(V.livro),{tipo:V.tipo});for(const[k,val]of Object.entries(V.ans))if(String(val||'').trim())d[k]=String(val).trim();if(V.tipo==='acao')d.revisar=false;S.voz=null;S.cap={edit:null,back:'hoje',d};S.view='novo';render();window.scrollTo(0,0);toast('Confira e toque em Salvar.');break}
   case'new':openCap(t.dataset.book||(S.view==='livro'||S.view==='ler'?S.book:''));break;
   case'open':S.view='livro';S.book=id;render();window.scrollTo(0,0);break;
   case'bf':S.bf=v;render();break;
@@ -479,19 +799,44 @@ function onClick(e){
   case'closecap':clearDraft();markDirty(15000);closeCap();break;
   case'resdraft':{const r=S.draft;S.cap={edit:r.edit&&S.notas.some(n=>n.id===r.edit)?r.edit:null,back:'hoje',d:Object.assign(blank(),r.d,{dest:[...(r.d.dest||[])]})};S.view='novo';render();window.scrollTo(0,0);break}
   case'dropdraft':clearDraft();markDirty(15000);render();break;
-  case'addbook':$('newbook').innerHTML=`<div class="card" style="border-left-color:var(--gold)"><label for="nt">Título</label><input class="f" id="nt"><label for="na">Autor</label><input class="f" id="na"><label for="ne">Assunto</label><input class="f" id="ne" list="assuntos" placeholder="Ex.: Inglês, Liderança, 4. Tecer"><datalist id="assuntos">${[...new Set(S.livros.map(b=>b.e).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label for="ntot">Número de páginas <small>(opcional)</small></label><input class="f" id="ntot" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="savebook">Cadastrar</button></div></div>`;$('nt').focus();break;
-  case'savebook':{const tt=$('nt').value.trim();if(!tt){toast('Informe o título.');return}const b={id:'c'+uid(),t:tt,a:$('na').value.trim(),e:$('ne').value.trim(),s:'',u:'',status:'quero',pag:'',total:$('ntot').value.trim(),perguntas:[],obj:'',at:Date.now(),up:Date.now()};S.livros=[...S.livros,b];S.book=b.id;S.view='livro';commit();render();break}
-  case'dlbook':{const b=livro(S.book);download(fname(b.t)+'.md',mdLivro(b));break}
+  case'addbook':openBookForm(null,S.view);break;
+  case'editbook':openBookForm(S.book,'livro');break;
+  case'closebf':closeBookForm(null);break;
+  case'bfsearch':bookSearch();break;
+  case'bfpick':{const r=S.bform.res[+v];Object.assign(S.bform.d,{t:r.t,a:r.a||S.bform.d.a,total:r.p?String(r.p):S.bform.d.total});S.bform.res=[];render();break}
+  case'savebf':{const F=S.bform,d=F.d,tt=(d.t||'').trim();if(!tt){toast('Informe o título.');return}
+    const dup=S.livros.find(b=>b.id!==F.edit&&b.t.trim().toLowerCase()===tt.toLowerCase());
+    if(dup&&!t.dataset.sure){t.dataset.sure=1;t.textContent='Já existe uma fonte com esse título. Salvar mesmo assim?';return}
+    const vals={k:d.k||'livro',url:String(d.url||'').trim(),t:tt,a:d.a.trim(),e:d.e.trim(),total:String(d.total||'').trim(),status:d.status,s:d.s,obj:d.obj.trim(),u:d.u.trim()};
+    let id=F.edit;
+    if(F.edit){const b=livro(F.edit);if(b.t!==tt)renomearMencoes(b.id,tt);Object.assign(b,vals);touch(b)}
+    else{const b=Object.assign({id:'c'+uid(),pag:'',perguntas:[],at:Date.now(),up:Date.now()},vals);S.livros=[...S.livros,b];id=b.id}
+    commit();toast(F.edit?'Livro atualizado.':'Livro adicionado à biblioteca.');closeBookForm(id);break}
+  case'delbook':{const b=livro(S.book),n=notasLivro(b.id).length;
+    if(n){toast('Este livro tem '+n+' anotaç'+(n===1?'ão':'ões')+'. Apague as anotações antes de apagar o livro.');return}
+    if(t.dataset.sure){S.livros=S.livros.filter(x=>x.id!==b.id);S.dels[b.id]=Date.now();commit();go('livros');toast('Livro apagado.')}else{t.dataset.sure=1;t.textContent='Confirmar: apagar livro'}break}
+  case'dlbook':{const b=livro(S.book);download(obsNome(b.t)+'.md',obsFonte(b,obsIndex()));break}
   case'ler':S.book=id;S.view='ler';render();window.scrollTo(0,0);break;
   case'addq':{const b=livro(S.book),q=$('lq').value.trim();if(!q){toast('Escreva a pergunta.');return}const o=$('lobj').value.trim();touch(b);b.obj=o;b.perguntas=[...(b.perguntas||[]),{id:uid(),q,r:''}];commit();render();break}
-  case'sessini':{const b=livro(S.book);S.sess={livro:b.id,ini:Date.now(),pi:$('lpi').value.trim()};localStorage.setItem('forja_sess',JSON.stringify(S.sess));if(b.status!=='lendo'){touch(b).status='lendo';commit()}render();toast('Boa leitura. Anote com suas palavras.');break}
-  case'sessfim':{const b=livro(S.book),rec=$('lrec').value.trim(),pf=$('lpf').value.trim();
+  case'sessini':{const b=livro(S.book);S.sess={livro:b.id,ini:Date.now(),pi:$('lpi').value.trim(),cap:($('lcap')||{}).value||'',prev:($('lprev')||{}).value||''};localStorage.setItem('forja_sess',JSON.stringify(S.sess));if(b.status!=='lendo'){touch(b).status='lendo';commit()}render();toast('Boa leitura. Anote com suas palavras.');break}
+  case'pistas':S.lerPistas=true;render();break;
+  case'aqver':if(!((($('laq')||{}).value||'').trim())){toast('Tente lembrar primeiro, mesmo que pouco.');return}S.aqVer=true;render();break;
+  case'aqpular':S.aqFeito=id;S.aqVer=false;render();break;
+  case'aqnota':{const n=S.notas.find(x=>x.id===id),gr=+t.dataset.g;if(n){const p=prox(n,gr);n.rev={due:dia0(Date.now())+p.int*DAY,int:p.int,ease:p.ease,n:p.n,last:Date.now()};touch(n);const k=hojeISO();S.revlog[k]=(S.revlog[k]||0)+1;commit()}
+    S.aqFeito=S.book;S.aqVer=false;render();toast(gr<2?'Sem problema: esse capítulo volta para revisão mais cedo.':'Boa. Agora o capítulo novo.');break}
+  case'sessfim':{const b=livro(S.book),g=id=>(($(id)||{}).value||'').trim();const pis=PISTAS.map(([k,q])=>g(k)?q+' '+g(k):'').filter(Boolean).join('\n'),rec=[g('lrec'),pis].filter(Boolean).join('\n'),pf=g('lpf'),cap=g('lcap'),prev=g('lprev'),comp=g('lcomp'),lac=g('llac'),res=g('lres'),pub=g('lpub'),ac=g('lacao'),lg=g('lliga');
+    if(!rec&&!res&&!pub&&!ac&&!lg){toast('Escreva pelo menos o que você lembra do capítulo.');return}
     document.querySelectorAll('[data-q]').forEach(x=>{const p=(b.perguntas||[]).find(p=>p.id===x.dataset.q);if(p&&x.value.trim())p.r=x.value.trim()});
-    if(pf)b.pag=pf;touch(b);
-    if(rec)S.notas.push({id:uid(),livro:b.id,tipo:'recorda',texto:rec,pag:pf,tags:[],dest:[],rev:novoRev(),at:Date.now(),up:Date.now()});
+    if(pf)b.pag=pf;touch(b);const now=Date.now();
+    if(rec||res)S.notas.push({id:uid(),livro:b.id,tipo:'recorda',cap,texto:rec||res,resumo:res,lacunas:lac,pag:pf,tags:[],dest:[],rev:novoRev(),at:now,up:now});
+    if(pub)S.notas.push({id:uid(),livro:b.id,tipo:'ensino',termo:cap||res,texto:pub,pag:pf,tags:[],dest:[],rev:novoRev(),at:now,up:now});
+    if(lg){const sn={id:uid(),livro:b.id,tipo:'super',texto:lg,cap,pag:pf,tags:[],dest:[],rev:novoRev(),at:now,up:now},lk=linksVivos(sn,(S.ler||{}).links);if(lk.length){sn.links=lk;sn.liga=[b.t,...new Set(lk.map(L=>livro(L.b)?livro(L.b).t:L.l))].join(' + ')}S.notas.push(sn)}
+    if(ac)S.notas.push({id:uid(),livro:b.id,tipo:'acao',texto:ac,status:'fazer',pag:pf,tags:[],dest:[],rev:null,at:now,up:now});
     const s=S.sess&&S.sess.livro===b.id?S.sess:null;
-    if(s)S.sessoes.push({id:uid(),livro:b.id,ini:s.pi||'',fim:pf,min:Math.max(1,Math.round((Date.now()-s.ini)/6e4)),at:Date.now(),up:Date.now()});
-    S.sess=null;localStorage.removeItem('forja_sess');commit();S.view='livro';render();window.scrollTo(0,0);toast(rec?'Sessão salva. A recordação volta para revisão amanhã.':'Sessão salva.');break}
+    S.sessoes.push({id:uid(),livro:b.id,cap,prev:prev||(s&&s.prev)||'',comp,ini:s?s.pi||'':'',fim:pf,min:s?Math.max(1,Math.round((now-s.ini)/6e4)):0,at:now,up:now});
+    S.sess=null;S.ler={};S.lerPistas=false;S.aqFeito=null;S.aqVer=false;localStorage.removeItem('forja_sess');localStorage.removeItem('forja_ler');commit();S.view='livro';
+    S.next={msg:'Capítulo salvo. A recordação volta para revisão amanhã'+(ac?' e a ação já está em Ações':'')+'. Quer anotar um conceito do capítulo?',a:'new',label:'Anotar conceito'};
+    render();window.scrollTo(0,0);break}
   case'revini':S.rev={ids:paraRevisar().sort((x,y)=>x.rev.due-y.rev.due).slice(0,30).map(n=>n.id),i:0,show:false,done:0};render();break;
   case'revshow':S.rev.show=true;render();break;
   case'revsair':S.rev=null;render();break;
@@ -529,7 +874,11 @@ function onClick(e){
   case'offdrive':if(t.dataset.sure){D.on=false;D.folders={};D.files={};D.hashes={};saveD();TOK=null;localStorage.removeItem('forja_tok');toast('Drive desconectado. Os arquivos continuam no seu Drive.');render()}else{t.dataset.sure=1;t.textContent='Confirmar'}break;
   case'saveai':AI={on:$('aion').checked,key:$('aikey').value.trim(),model:$('aimodel').value.trim()||'claude-sonnet-5-5'};if(AI.on&&!AI.key){toast('Cole a chave para ligar a IA.');AI.on=false}try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(x){}toast(AI.on?'IA ligada.':'Ajustes salvos. IA desligada.');render();break;
   case'clearai':AI={on:false,key:'',model:AI.model};try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(x){}toast('Chave apagada.');render();break;
-  case'mdall':download('A Forja - conceitos.md',mdConceitos());break;
+  case'mdall':download('Conceitos.md',obsidianFiles()['Conceitos.md']);break;
+  case'expmd':case'expdocx':case'expobs':exportar(a);break;
+  case'sugliga':sugLiga(id,v);break;
+  case'bfk':S.bform.d.k=v;render();break;
+  case'bk':S.bk=v;render();break;
   }
 }
 
@@ -560,7 +909,8 @@ function mdTema(t){const N=S.notas.filter(n=>inTema(n,t.id));let o=`# ${t.nome}\
   for(const g of t.grupos){o+=`## ${g.nome}\n\n`;for(const it of g.itens){const L=N.filter(n=>itensDe(n,t.id).includes(it));if(!L.length)continue;o+=`### ${it}\n\n`+L.map(n=>mdNota(n,true).replace(/^### /,'#### ')).join('\n')+'\n'}}
   const sem=N.filter(n=>!itensDe(n,t.id).length);if(sem.length)o+=`## Sem gaveta\n\n`+sem.map(n=>mdNota(n,true)).join('\n');return o}
 function mdConceitos(){const C=S.notas.filter(n=>n.tipo==='conceito').sort((a,b)=>(a.termo||'').localeCompare(b.termo||'','pt'));return `# Meus conceitos\n\nGlossário com as minhas palavras (${C.length}).\n\n`+C.map(n=>mdNota(n,true)).join('\n')}
-function mdFiles(){const out={};
+function mdFiles(){const f=obsidianFiles();f['Documento final.md']=dossieMD(SC);return f}
+function mdFilesAntigo(){const out={};
   for(const b of S.livros)if(notasLivro(b.id).length)out['Livros/'+fname(b.t)+'.md']=mdLivro(b);
   for(const t of S.temas)out['Temas/'+fname(t.nome)+'.md']=mdTema(t);
   const seen={};for(const x of S.ideias){let n=fname(x.titulo);if(seen[n])n+=' '+(++seen[n]);else seen[n]=1;out['Criações/'+n+'.md']=x.texto}
@@ -568,22 +918,84 @@ function mdFiles(){const out={};
   const A=S.notas.filter(n=>n.tipo==='acao');if(A.length)out['Ações.md']=`# Ações\n\n`+ST.map(([k,l])=>{const L=A.filter(n=>(n.status||'fazer')===k);return L.length?`## ${l}\n\n`+L.map(n=>mdNota(n,true)).join('\n'):''}).join('\n');
   return out}
 
+/* ---------- senha e criptografia ---------- */
+const enc8=new TextEncoder(),dec8=new TextDecoder();
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function unb64(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function pbkdf(pass,salt,iter,bits){const k=await crypto.subtle.importKey('raw',enc8.encode(pass),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,bits)}
+let PIN=null;try{PIN=JSON.parse(localStorage.getItem('forja_pin')||'null')}catch(e){}
+let LOCKED=!!PIN,HIDDEN_AT=0,FAILS=0,WAIT_UNTIL=0;
+let ENC=null,ENCKEY=null;try{ENC=JSON.parse(localStorage.getItem('forja_enc')||'null')}catch(e){}
+const encOn=()=>!!(ENC&&ENC.on&&ENC.key);
+async function encKey(){if(!encOn())return null;if(!ENCKEY)ENCKEY=await crypto.subtle.importKey('raw',unb64(ENC.key),'AES-GCM',false,['encrypt','decrypt']);return ENCKEY}
+async function backupPayload(){const txt=backupJSON(),k=await encKey();if(!k)return txt;const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc8.encode(txt));return JSON.stringify({app:'A Forja',cifrado:'AES-GCM',v:1,salt:ENC.salt,iv:b64(iv),dados:b64(ct)})}
+async function openBackup(j){if(!j||!j.cifrado)return j;
+  if(!encOn()||ENC.salt!==j.salt){const e=new Error('needpass');throw e}
+  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},await encKey(),unb64(j.dados));return JSON.parse(dec8.decode(pt))}catch(e){throw new Error('needpass')}}
+async function keyFromPass(pass,salt){const raw=await pbkdf(pass,unb64(salt),250000,256);return b64(raw)}
+async function tryPendEnc(pass){const j=S.pendEnc;const key=await keyFromPass(pass,j.salt);const k=await crypto.subtle.importKey('raw',unb64(key),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.dados));const data=JSON.parse(dec8.decode(pt));
+  ENC={on:true,salt:j.salt,key};ENCKEY=null;localStorage.setItem('forja_enc',JSON.stringify(ENC));S.pendEnc=null;return data}
+async function pinHash(pin,salt){return b64(await pbkdf(pin,unb64(salt),150000,256))}
+function vLock(){const w=Math.max(0,Math.ceil((WAIT_UNTIL-Date.now())/1000));
+  return `<div style="max-width:380px;margin:12vh auto 0;text-align:center"><div class="brand" style="justify-content:center"><i>F</i><b>A Forja</b></div>
+  <label for="pin" style="text-align:center">Digite sua senha</label><input class="f" id="pin" type="password" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:6px" ${w?'disabled':''}>
+  <button class="btn pri" data-a="unlock" style="width:100%;margin-top:12px" ${w?'disabled':''}>${w?'Aguarde '+w+' s':'Entrar'}</button>
+  <button class="link" data-a="forgotpin" style="margin-top:14px">Esqueci a senha</button><div id="forgot"></div></div>`}
+async function unlock(){if(Date.now()<WAIT_UNTIL)return;const v=($('pin')||{}).value||'';if(!v)return;
+  if(await pinHash(v,PIN.salt)===PIN.hash){LOCKED=false;FAILS=0;render();if(D.on&&tokOk())schedule(800)}
+  else{FAILS++;if(FAILS>=5){WAIT_UNTIL=Date.now()+30000;FAILS=0;setTimeout(render,30500)}toast('Senha incorreta.');render();setTimeout(()=>{const x=$('pin');if(x&&!x.disabled)x.focus()},50)}}
+function pinBox(){const sel=k=>`<select class="f" id="pinauto">${[[0,'Na hora'],[1,'Depois de 1 minuto'],[5,'Depois de 5 minutos'],[15,'Depois de 15 minutos']].map(([m,l])=>`<option value="${m}" ${(PIN?PIN.auto:5)==m?'selected':''}>${l}</option>`).join('')}</select>`;
+  return `<div class="card" style="border-left-color:var(--rust)"><b>Senha de abertura</b><p class="mut">${PIN?'Ativada. O app pede a senha ao abrir e quando volta depois do tempo escolhido.':'Pede uma senha de 4 a 8 números para abrir o app. Protege contra quem pegar o seu celular desbloqueado.'}</p>
+  ${PIN?`<label for="pinauto">Bloquear de novo</label>${sel()}<label for="pincur">Senha atual <small>(para trocar ou remover)</small></label><input class="f" id="pincur" type="password" inputmode="numeric" autocomplete="off">
+  <label for="pin1">Nova senha <small>(só para trocar)</small></label><input class="f" id="pin1" type="password" inputmode="numeric" autocomplete="off">
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="pinsave">Salvar</button><button class="btn ghost" data-a="pinoff">Remover senha</button></div>`
+  :`<label for="pin1">Senha</label><input class="f" id="pin1" type="password" inputmode="numeric" autocomplete="off"><label for="pin2">Repita a senha</label><input class="f" id="pin2" type="password" inputmode="numeric" autocomplete="off"><label for="pinauto">Bloquear de novo</label>${sel()}
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="pinon">Ativar senha</button></div>`}
+  <p class="mut" style="margin-top:10px">A senha tranca a tela. Quem tiver acesso técnico ao aparelho ainda pode chegar aos dados; por isso também mantenha o bloqueio do celular.</p></div>`}
+function encBox(){
+  if(S.pendEnc)return `<div class="card" style="border-left-color:var(--gold)"><b>Backup protegido por senha</b><p class="mut">O backup no seu Drive está criptografado. Digite a senha do backup para trazer seus dados para este aparelho.</p><label for="encin">Senha do backup</label><input class="f" id="encin" type="password" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="encopen">Abrir backup</button></div></div>`;
+  return `<div class="card" style="border-left-color:var(--moss)"><b>Criptografia do backup</b><p class="mut">${encOn()?'Ativada. O backup no Drive e o arquivo exportado ficam ilegíveis sem a senha do backup. Os arquivos .md não vão para o Drive; baixe-os aqui quando quiser.':'Tranca o backup com uma senha (mínimo 8 caracteres). No Drive, ninguém lê o arquivo sem ela.'}</p>
+  ${encOn()?`<div class="row"><button class="btn ghost" data-a="encoff">Desativar criptografia</button></div>`
+  :`<label for="enc1">Senha do backup</label><input class="f" id="enc1" type="password" autocomplete="off"><label for="enc2">Repita a senha</label><input class="f" id="enc2" type="password" autocomplete="off">
+  <div class="tip"><b>Atenção:</b> se você esquecer essa senha, ninguém consegue abrir o backup, nem você. Anote num lugar seguro.</div>
+  <div class="row"><button class="btn pri" data-a="encon">Ativar criptografia</button></div>`}</div>`}
+async function pinAction(a,t){
+  const pin1=($('pin1')||{}).value||'',pin2=($('pin2')||{}).value||'',cur=($('pincur')||{}).value||'',auto=+(($('pinauto')||{}).value||5);
+  const ok=x=>/^\d{4,8}$/.test(x);
+  if(a==='pinon'){if(!ok(pin1)){toast('Use de 4 a 8 números.');return}if(pin1!==pin2){toast('As senhas não são iguais.');return}
+    const salt=b64(rnd(16));PIN={salt,hash:await pinHash(pin1,salt),auto};localStorage.setItem('forja_pin',JSON.stringify(PIN));toast('Senha ativada.');render();return}
+  if(a==='pinsave'){if(pin1){if(!cur||await pinHash(cur,PIN.salt)!==PIN.hash){toast('Senha atual incorreta.');return}if(!ok(pin1)){toast('Use de 4 a 8 números.');return}const salt=b64(rnd(16));PIN={salt,hash:await pinHash(pin1,salt),auto}}else PIN.auto=auto;
+    localStorage.setItem('forja_pin',JSON.stringify(PIN));toast('Senha salva.');render();return}
+  if(a==='pinoff'){if(!cur||await pinHash(cur,PIN.salt)!==PIN.hash){toast('Digite a senha atual para remover.');return}PIN=null;localStorage.removeItem('forja_pin');toast('Senha removida.');render()}}
+async function encAction(a){
+  if(a==='encon'){const p1=$('enc1').value,p2=$('enc2').value;if(p1.length<8){toast('Use pelo menos 8 caracteres.');return}if(p1!==p2){toast('As senhas não são iguais.');return}
+    const salt=b64(rnd(16));ENC={on:true,salt,key:await keyFromPass(p1,salt)};ENCKEY=null;localStorage.setItem('forja_enc',JSON.stringify(ENC));markDirty(1500);toast('Criptografia ativada. O próximo backup já vai trancado.');render();return}
+  if(a==='encoff'){ENC=null;ENCKEY=null;localStorage.removeItem('forja_enc');markDirty(1500);toast('Criptografia desativada.');render();return}
+  if(a==='encopen'){const p=$('encin').value;if(!p)return;try{const data=await tryPendEnc(p);mergeData(data);NEEDPULL=false;toast('Backup aberto. Seus dados estão aqui.');render();schedule(1500)}catch(e){toast('Senha incorreta.')}}}
+document.addEventListener('visibilitychange',()=>{if(!PIN)return;if(document.visibilityState==='hidden')HIDDEN_AT=Date.now();else if(!LOCKED&&HIDDEN_AT&&Date.now()-HIDDEN_AT>=(PIN.auto||0)*60000){LOCKED=true;render()}});
+
 /* ---------- backup em arquivo ---------- */
 async function exportBackup(){
-  const name='A Forja - backup '+hojeISO()+'.json',txt=backupJSON(),file=new File([txt],name,{type:'application/json'});
+  const name='A Forja - backup '+hojeISO()+'.json',txt=await backupPayload(),file=new File([txt],name,{type:'application/json'});
   const mark=()=>{try{localStorage.setItem('forja_lastbk',String(Date.now()))}catch(e){}render()};
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});mark();return}catch(e){if(e.name==='AbortError')return}}
   download(name,txt,'application/json');mark();
 }
 async function restoreFile(file){
-  try{const j=JSON.parse(await file.text());
+  try{let j=JSON.parse(await file.text());
+    if(j&&j.cifrado){try{j=await openBackup(j)}catch(e){S.pendEnc=j;S.view='ajustes';render();toast('Este backup tem senha. Digite a senha do backup em Ajustes.');return}}
     if(!j||!(Array.isArray(j.notas)||Array.isArray(j.insights))){toast('Este arquivo não é um backup da Forja nem do Arquivo do Sábio.');return}
     const antes=S.notas.length+S.livros.length+S.ideias.length+S.temas.length;mergeData(j);markDirty();
     const n=Math.max(0,S.notas.length+S.livros.length+S.ideias.length+S.temas.length-antes);render();toast(n?n+' itens restaurados.':'Nada novo: tudo já estava aqui.');
   }catch(e){toast('Não consegui ler o arquivo de backup.')}}
 function vAjustes(){const lb=+localStorage.getItem('forja_lastbk')||0;
   return `<h2 style="font-family:Georgia,serif;margin-bottom:12px">Ajustes</h2>
+  ${exportBox()}
   ${driveBox()}
+  ${encBox()}
+  ${pinBox()}
   <div class="card" style="border-left-color:var(--line)"><b>Backup em arquivo</b><p class="mut">${lb?'Último: '+new Date(lb).toLocaleString('pt-BR'):'Uma segunda garantia: gere o arquivo e guarde onde quiser.'} Também restaura backups do Arquivo do Sábio.</p>
   <div class="row"><button class="btn pri" data-a="bkfile">Exportar backup</button><label class="btn" style="display:inline-flex;align-items:center;margin:0;font-size:15px">Restaurar arquivo<input type="file" id="rest" accept=".json,application/json" style="display:none"></label><button class="btn ghost" data-a="mdall">Baixar meus conceitos (.md)</button></div></div>
   <div class="card" style="border-left-color:var(--gold)"><b>Inteligência artificial (opcional)</b><p class="mut">Desligada por padrão. Tudo funciona sem IA e sem internet. Se quiser, cole sua chave da API da Anthropic (console.anthropic.com). Ela fica só neste aparelho e só é usada quando você toca em "Gerar com IA".</p>
@@ -592,6 +1004,240 @@ function vAjustes(){const lb=+localStorage.getItem('forja_lastbk')||0;
   <label for="aimodel">Modelo</label><input class="f" id="aimodel" value="${esc(AI.model)}">
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveai">Salvar</button><button class="btn ghost" data-a="clearai">Apagar chave</button></div></div>
   ${tecnicas(false)}`}
+
+/* ---------- fontes: livros, cursos, vídeos, podcasts… ---------- */
+// [chave, nome, unidade de leitura, marcador de posição, pasta no Obsidian]
+const FONTES=[['livro','Livro','Capítulo','Página','Livros'],['curso','Curso','Aula','Aula','Cursos'],['video','Vídeo do YouTube','Vídeo','Minuto','Vídeos'],['podcast','Podcast','Episódio','Minuto','Podcasts'],['aula','Aula ao vivo ou Meet','Aula','Minuto','Aulas'],['pesquisa','Pesquisa ou estudo','Seção','Página','Pesquisas'],['artigo','Artigo ou post','Seção','Trecho','Artigos'],['documento','Documento','Seção','Página','Documentos'],['copy','Copy ou anúncio','Peça','Trecho','Copy']];
+const fk=b=>(b&&b.k)||'livro';
+const FONTE=k=>FONTES.find(x=>x[0]===k)||FONTES[0];
+const fNome=b=>FONTE(fk(b))[1],unidade=b=>FONTE(fk(b))[2],pagL=b=>FONTE(fk(b))[3];
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* ---------- ligações com @ ---------- */
+const RELS=[['confirma','confirma'],['contradiz','contradiz'],['completa','completa'],['exemplo','é exemplo de'],['cita','só cita']];
+const relN=r=>(RELS.find(x=>x[0]===r)||RELS[4])[1];
+const semMencao=s=>String(s||'').replace(/@[^\n]{0,80}?(?=\s|$)/g,'').trim();
+function noteLabel(n){if(!n)return'';if(n.termo)return n.termo.trim().slice(0,50);if(n.cap)return n.cap.trim().slice(0,50);
+  const w=String(n.texto||n.resumo||'').replace(/\s+/g,' ').trim().split(' ').slice(0,6).join(' ');return (w.length>50?w.slice(0,50):w)||tipoN(n.tipo)}
+// campos de texto de uma anotação, onde a menção pode estar
+const TXT=['texto','termo','simples','exemplo','liga','quando','resultado','coment','uso','porque','publico','lacunas','resumo'];
+function linksVivos(n,links){const all=TXT.map(k=>n[k]||'').join('\n');const seen=new Set();
+  return (links||[]).filter(L=>all.includes('@'+L.l)&&!seen.has(L.b+'|'+L.n+'|'+L.l)&&seen.add(L.b+'|'+L.n+'|'+L.l))}
+function linkify(html,n){for(const L of n.links||[]){const lab=esc('@'+L.l);if(!html.includes(lab))continue;
+  html=html.split(lab).join(`<button class="mlink${L.r==='contradiz'?' contra':''}" data-a="open" data-id="${esc(L.b)}">${esc(L.l)}<small>${esc(relN(L.r))}</small></button>`)}
+  return html}
+
+let M=null;
+function mbox(){let b=$('mbox');if(!b){b=document.createElement('div');b.id='mbox';b.setAttribute('role','listbox');document.body.append(b);
+  b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});b.addEventListener('click',mClick)}return b}
+function closeM(){M=null;const b=$('mbox');if(b){b.style.display='none';b.innerHTML=''}}
+function ctxLinks(el){if(el.dataset.l){S.ler=S.ler||{};return S.ler.links=S.ler.links||[]}if(S.cap)return S.cap.d.links=S.cap.d.links||[];return[]}
+function mentionCheck(t){
+  if(t.tagName!=='TEXTAREA'&&!(t.tagName==='INPUT'&&t.type==='text'))return;
+  if(M&&M.skip){M.skip=0;return}
+  const c=t.selectionStart,before=t.value.slice(0,c),m=before.match(/(^|\s)@([^@\n]{0,48})$/);
+  if(!m){if(M)closeM();return}
+  const q=m[2];if(ctxLinks(t).some(L=>q.startsWith(L.l))){if(M)closeM();return}
+  M={el:t,start:c-q.length-1,end:c,q,step:'fonte'};drawM()}
+function fontesQ(q){const w=norm(q).split(/\s+/).filter(Boolean);
+  return S.livros.filter(b=>{const h=norm(b.t+' '+(b.a||''));return w.every(x=>h.includes(x))})
+   .sort((a,b)=>(norm(b.t).startsWith(norm(q)))-(norm(a.t).startsWith(norm(q)))||(b.status==='lendo')-(a.status==='lendo')||a.t.localeCompare(b.t,'pt')).slice(0,6)}
+function drawM(){const B=mbox();if(!M){closeM();return}let h='';
+  if(M.step==='fonte'){const L=fontesQ(M.q),q=M.q.trim();
+    if(!L.length&&(!q||q.split(/\s+/).length>6)){closeM();return}
+    h=`<div class="mh">Ligar com uma fonte</div>`+L.map(b=>`<button data-m="b" data-id="${esc(b.id)}"><b>${esc(b.t)}</b><span>${esc(fNome(b))}${b.a?' · '+esc(b.a):''}</span></button>`).join('')
+     +(q.length>=2&&!L.length?`<button data-m="new"><b>+ Cadastrar “${esc(q)}”</b><span>Entra como Quero ler. Complete depois.</span></button>`:'')}
+  else if(M.step==='nota'){const b=livro(M.b),N=notasLivro(M.b).filter(n=>n.tipo!=='acao'&&n.tipo!=='recorda'&&!(S.cap&&n.id===S.cap.edit)).sort((x,y)=>(y.tipo==='conceito')-(x.tipo==='conceito')||y.at-x.at).slice(0,12);
+    h=`<div class="mh">${esc(b.t)} · ligar a uma anotação?</div><button data-m="n" data-id=""><b>Só a fonte</b><span>Sem apontar uma anotação</span></button>`+N.map(n=>`<button data-m="n" data-id="${esc(n.id)}"><b>${esc(noteLabel(n))}</b><span>${esc(tipoN(n.tipo))}${n.pag?' · '+esc(n.pag):''}</span></button>`).join('')}
+  else{const b=livro(M.b);h=`<div class="mh">Como isso se relaciona com ${esc(b?b.t:'a fonte')}?</div><div class="mrel">${RELS.map(([k,l])=>`<button data-m="r" data-v="${k}"${k==='contradiz'?' class="contra"':''}>${esc(l)}</button>`).join('')}</div>`}
+  B.innerHTML=h+`<button data-m="x" class="mx">Fechar</button>`;
+  const r=M.el.getBoundingClientRect();Object.assign(B.style,{display:'block',top:(r.bottom+window.scrollY+6)+'px',left:(r.left+window.scrollX)+'px',width:Math.max(260,r.width)+'px'});
+  setTimeout(()=>{try{B.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},30)}
+function mClick(e){const t=e.target.closest('button');if(!t||!M)return;const k=t.dataset.m;
+  if(k==='x'){closeM();return}
+  if(k==='new'){const now=Date.now(),b={id:'c'+uid(),k:'livro',t:M.q.trim(),a:'',e:'',s:'',u:'',status:'quero',pag:'',total:'',perguntas:[],obj:'',at:now,up:now};S.livros=[...S.livros,b];commit();M.b=b.id;M.n='';M.step='rel';toast('Fonte cadastrada como Quero ler.');drawM();return}
+  if(k==='b'){M.b=t.dataset.id;M.step=notasLivro(M.b).some(n=>n.tipo!=='acao'&&n.tipo!=='recorda')?'nota':'rel';drawM();return}
+  if(k==='n'){M.n=t.dataset.id;M.step='rel';drawM();return}
+  if(k==='r'){const b=livro(M.b),n=M.n?S.notas.find(x=>x.id===M.n):null,l=b.t+(n?' › '+noteLabel(n):'');
+    inserirMencao(M.el,M.start,M.end,{b:b.id,n:M.n||'',r:t.dataset.v,l});closeM()}}
+function inserirMencao(el,start,end,L){const v=el.value,txt='@'+L.l+' ';el.value=v.slice(0,start)+txt+v.slice(end);
+  const p=start+txt.length;ctxLinks(el).push(L);M={skip:1};el.dispatchEvent(new Event('input',{bubbles:true}));M=null;
+  el.focus();try{el.setSelectionRange(p,p)}catch(e){}
+  if(el.dataset.l)try{localStorage.setItem('forja_ler',JSON.stringify(S.ler))}catch(e){}else saveDraft()}
+function renomearMencoes(id,novo){let mud=0;
+  for(const n of S.notas)for(const L of n.links||[]){if(L.b!==id)continue;const i=L.l.indexOf(' › '),nl=novo+(i>=0?L.l.slice(i):'');if(nl===L.l)continue;
+    for(const k of TXT)if(n[k])n[k]=n[k].split('@'+L.l).join('@'+nl);L.l=nl;touch(n);mud++}
+  return mud}
+
+/* sugestões: termos que você já anotou em outras fontes */
+let SUGT=0;
+function sugestoes(){const c=S.cap;if(!c)return[];const d=c.d;if(['acao','citacao','duvida'].includes(d.tipo))return[];
+  const txt=norm(TXT.map(k=>d[k]||'').join(' '));if(txt.length<12)return[];
+  const tags=String(d.tags||'').split(',').map(x=>norm(x.trim())).filter(Boolean),ja=new Set((d.links||[]).map(L=>L.n));
+  const out=[];for(const n of S.notas){if(n.livro===d.livro||n.id===c.edit||ja.has(n.id)||n.tipo==='acao'||n.tipo==='recorda')continue;
+    const t=norm(n.termo||'');let why='';
+    if(n.tipo==='conceito'&&t.length>=4&&new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(txt))why=n.termo;
+    else if(tags.length&&(n.tags||[]).some(x=>tags.includes(norm(x))))why='#'+(n.tags||[]).find(x=>tags.includes(norm(x)));
+    if(why&&livro(n.livro))out.push({n,why})}
+  return out.slice(0,3)}
+function sugestHTML(){const L=sugestoes();if(!L.length)return'';
+  return `<div class="tip" style="margin-top:14px"><b>Conexões possíveis</b>${L.map(({n,why})=>`<div style="margin-top:10px">Você já anotou <b>${esc(why)}</b> em <i>${esc(livro(n.livro).t)}</i>${n.termo&&why!==n.termo?' ('+esc(n.termo)+')':''}. Ligar?<div class="chips" style="margin-top:6px">${RELS.slice(0,4).map(([k,l])=>`<button type="button" class="chip" data-a="sugliga" data-id="${esc(n.id)}" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>`}
+function sugLiga(id,r){const n=S.notas.find(x=>x.id===id),b=n&&livro(n.livro);if(!b)return;const d=S.cap.d,L={b:b.id,n:n.id,r,l:b.t+' › '+noteLabel(n)};
+  const f=['conceito','super'].includes(d.tipo)?'liga':'texto';d[f]=(d[f]?d[f].trimEnd()+' ':'')+'@'+L.l+' ';d.links=[...(d.links||[]),L];saveDraft();render();toast('Ligado com '+b.t+'.')}
+
+/* ---------- mapa de conexões ---------- */
+function paresConexao(){const P={};
+  for(const n of S.notas)for(const L of n.links||[]){if(L.b===n.livro||!livro(L.b)||!livro(n.livro))continue;const k=[n.livro,L.b].sort().join('|');
+    const p=P[k]=P[k]||{a:k.split('|')[0],b:k.split('|')[1],n:0,r:{},notas:[]};p.n++;p.r[L.r]=(p.r[L.r]||0)+1;if(!p.notas.includes(n))p.notas.push(n)}
+  return Object.values(P).sort((x,y)=>y.n-x.n)}
+function vConexoes(){const P=paresConexao(),ids=[...new Set(P.flatMap(p=>[p.a,p.b]))],C=S.notas.filter(n=>(n.links||[]).some(L=>L.r==='contradiz'));
+  const iso=S.livros.filter(b=>notasLivro(b.id).length&&!ids.includes(b.id)&&!b.demo);
+  if(!P.length)return `<button class="link" data-go="livros">← Fontes</button><h2 style="font-family:Georgia,serif;margin:6px 0 12px">Conexões</h2>
+  <div class="empty">Ainda não há ligações entre fontes.<br><br>Ao escrever uma anotação, digite <b>@</b> e o nome de outra fonte. Escolha se ela <b>confirma</b>, <b>contradiz</b> ou <b>completa</b> o que você está anotando. As ligações aparecem aqui como um mapa.<div style="margin-top:12px"><button class="btn pri" data-a="new">+ Nova anotação</button></div></div>`;
+  const W=340,R=128,cx=170,cy=158,pos={};ids.forEach((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/ids.length;pos[id]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  const max=Math.max(...ids.map(id=>P.filter(p=>p.a===id||p.b===id).reduce((s,p)=>s+p.n,0)));
+  const svg=`<svg viewBox="0 -18 ${W} 362" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Mapa de conexões entre ${ids.length} fontes">
+  ${P.map(p=>`<line x1="${pos[p.a][0]}" y1="${pos[p.a][1]}" x2="${pos[p.b][0]}" y2="${pos[p.b][1]}" stroke="${p.r.contradiz?'#c0634a':'#d6a24e'}" stroke-opacity=".75" stroke-width="${1.5+Math.min(p.n,6)}" ${p.r.contradiz&&!p.r.confirma?'stroke-dasharray="6 4"':''}/>`).join('')}
+  ${ids.map(id=>{const b=livro(id),[x,y]=pos[id],deg=P.filter(p=>p.a===id||p.b===id).reduce((s,p)=>s+p.n,0),r=10+10*deg/max,lab=b.t.length>16?b.t.slice(0,15)+'…':b.t,ty=y<cy?y-r-6:y+r+14;
+    return `<g data-a="open" data-id="${esc(id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${hcol(b.e)}" stroke="var(--bg,#16120e)" stroke-width="2"/><text x="${x}" y="${ty}" text-anchor="middle" font-size="11" fill="currentColor">${esc(lab)}</text></g>`}).join('')}</svg>`;
+  return `<button class="link" data-go="livros">← Fontes</button><h2 style="font-family:Georgia,serif;margin:6px 0 4px">Conexões</h2>
+  <div class="mut">Cada linha liga duas fontes que falam da mesma ideia. Linha grossa: muitas ligações. Linha vermelha: há contradição. Toque numa fonte para abrir.</div>
+  <div class="card" style="border-left-color:var(--gold);margin-top:14px">${svg}</div>
+  <div class="sec"><h3>Fontes que mais conversam</h3></div>
+  ${P.slice(0,12).map(p=>`<div class="card" style="border-left-color:${p.r.contradiz?'var(--rust)':'var(--gold)'}"><b>${esc(livro(p.a).t)} ↔ ${esc(livro(p.b).t)}</b><div class="mut">${p.n} ligaç${p.n===1?'ão':'ões'}: ${Object.entries(p.r).map(([k,v])=>v+' '+relN(k)).join(', ')}</div></div>`).join('')}
+  ${C.length?`<div class="sec"><h3>Contradições · pauta de conteúdo</h3></div><div class="mut" style="margin:-4px 0 10px">Onde os autores discordam é onde nasce a sua opinião. Cada uma rende uma aula ou um post: “X diz isso, Y discorda, e eu penso assim”.</div>${C.map(n=>noteCard(n,false)).join('')}`:''}
+  ${iso.length?`<div class="sec"><h3>Fontes ainda isoladas · ${iso.length}</h3></div><div class="chips">${iso.map(b=>`<button class="chip" data-a="open" data-id="${esc(b.id)}">${esc(b.t)}</button>`).join('')}</div>`:''}`}
+
+/* ---------- exportação: Obsidian, documento final (.md e Word) ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipFiles(files,type){const enc=new TextEncoder(),parts=[],cd=[];let off=0,cnt=0;
+  const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const[p,c]of Object.entries(files)){const name=enc.encode(p),data=typeof c==='string'?enc.encode(c):c,crc=crc32(data);cnt++;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c2=new DataView(new ArrayBuffer(46));c2.setUint32(0,0x02014b50,true);c2.setUint16(4,20,true);c2.setUint16(6,20,true);c2.setUint16(8,0x0800,true);c2.setUint16(12,tm,true);c2.setUint16(14,dt,true);c2.setUint32(16,crc,true);c2.setUint32(20,data.length,true);c2.setUint32(24,data.length,true);c2.setUint16(28,name.length,true);c2.setUint32(42,off,true);
+    cd.push(new Uint8Array(c2.buffer),name);off+=30+name.length+data.length}
+  const size=cd.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,cnt,true);e.setUint16(10,cnt,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:type||'application/zip'})}
+async function entregar(name,blob){const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* nomes e âncoras compatíveis com o Obsidian */
+const obsNome=s=>String(s).replace(/[\\/:*?"<>|#^\[\]]/g,'').replace(/\s+/g,' ').trim().slice(0,90)||'Sem título';
+const obsHead=s=>String(s).replace(/[#|\[\]^\\]/g,'').replace(/\s+/g,' ').trim()||'Anotação';
+const obsTag=s=>{const t=String(s).trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_\-/]/gu,'');return t&&!/^\d+$/.test(t)?t:''};
+const yq=s=>'"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,' ')+'"';
+function obsIndex(){const arq={},ancora={},usados={};
+  for(const b of S.livros){let n=obsNome(b.t),k=n,i=2;while(usados[norm(k)])k=n+' ('+i+++')';usados[norm(k)]=1;arq[b.id]=k}
+  for(const b of S.livros){const vistos={};for(const n of notasLivro(b.id).sort(ordemNota)){let h=obsHead(noteLabel(n)),k=h,i=2;while(vistos[norm(k)]||['perguntas','anotacoes'].includes(norm(k)))k=h+' '+i++;vistos[norm(k)]=1;ancora[n.id]=k}}
+  return{arq,ancora}}
+const ordemNota=(x,y)=>pnum(x.pag)-pnum(y.pag)||x.at-y.at;
+function wiki(IX,L,alias){const f=IX.arq[L.b];if(!f)return alias||L.l;const h=L.n&&IX.ancora[L.n];return `[[${f}${h?'#'+h:''}|${(alias||L.l).replace(/[|\[\]]/g,'')}]]`}
+function wikiNota(IX,n,alias){return wiki(IX,{b:n.livro,n:n.id,l:noteLabel(n)},alias)}
+function trocaMencoes(s,n,IX){s=String(s||'');for(const L of n.links||[])s=s.split('@'+L.l).join(IX?wiki(IX,L):'“'+L.l+'”');return s}
+const CAMPOS=[['simples',''],['texto',''],['exemplo','Exemplo'],['liga','Liga com'],['quando','Quando e onde'],['resultado','Resultado'],['coment','Por que importa'],['uso','Como vou usar'],['porque','Por que funciona'],['publico','Para o público'],['resumo','Em uma frase'],['lacunas','O que eu tinha esquecido']];
+function corpoNota(n,IX){const L=[],f=k=>trocaMencoes(n[k],n,IX);
+  for(const[k,l]of CAMPOS){if(!n[k]||(n.tipo==='ensino'&&k==='publico'))continue;if(k==='texto'&&n.tipo==='citacao'){L.push('> '+f(k).replace(/\n/g,'\n> '));continue}
+    if(k==='resumo'){L.push('**'+f(k)+'**');continue}L.push(l?`**${l}:** ${f(k)}`:f(k))}
+  if(n.tipo==='acao')L.push('**Situação:** '+stN(n.status));
+  if(n.orig&&n.tipo!=='citacao')L.push('> Trecho original: '+n.orig.replace(/\n/g,' '));
+  return L.join('\n\n')}
+function lugarNota(n){return S.temas.flatMap(t=>inTema(n,t.id)?(itensDe(n,t.id).length?itensDe(n,t.id).map(i=>t.nome+' › '+i):[t.nome]):[])}
+
+function obsFonte(b,IX){const N=notasLivro(b.id).sort(ordemNota),back=S.notas.filter(n=>n.livro!==b.id&&(n.links||[]).some(L=>L.b===b.id));
+  const tags=['fonte/'+fk(b),...(b.e?[obsTag('assunto/'+b.e)]:[])].filter(Boolean);
+  let o=`---\ntipo: ${yq(fNome(b))}\nautor: ${yq(b.a||'')}\nassunto: ${yq(b.e||'')}\nsituacao: ${b.status==='lido'?'concluído':b.status==='lendo'?'em andamento':'quero ver'}\n${b.s?'selo: '+b.s+'\n':''}${b.url?'link: '+yq(b.url)+'\n':''}anotacoes: ${N.length}\ntags: [${tags.map(yq).join(', ')}]\n---\n\n# ${b.t}\n\n`;
+  o+=`*${fNome(b)}${b.a?' · '+b.a:''}${b.e?' · '+b.e:''}*\n\n`;
+  if(b.url)o+=`Link: ${b.url}\n\n`;if(b.obj)o+=`> Para que estou estudando: ${b.obj}\n\n`;if(b.u)o+=b.u+'\n\n';
+  if((b.perguntas||[]).length)o+=`## Perguntas\n\n`+b.perguntas.map(p=>`- **${p.q}**${p.r?'\n  '+p.r.replace(/\n/g,'\n  '):''}`).join('\n')+'\n\n';
+  for(const n of N){o+=`## ${IX.ancora[n.id]}\n\n*${tipoN(n.tipo)}${n.pag?' · '+pagL(b)+' '+n.pag:''}${lugarNota(n).length?' · '+lugarNota(n).join('; '):''}*\n\n${corpoNota(n,IX)}\n\n`;
+    const tg=(n.tags||[]).map(obsTag).filter(Boolean);if(tg.length)o+=tg.map(x=>'#'+x).join(' ')+'\n\n'}
+  if(back.length)o+=`## Citada em outras fontes\n\n`+back.map(n=>`- ${wikiNota(IX,n,livro(n.livro).t+' › '+noteLabel(n))} (${(n.links||[]).filter(L=>L.b===b.id).map(L=>relN(L.r)).join(', ')})`).join('\n')+'\n';
+  return o}
+function obsTema(t,IX){const N=S.notas.filter(n=>inTema(n,t.id)&&livro(n.livro));let o=`---\ntipo: tema\nanotacoes: ${N.length}\ntags: ["tema"]\n---\n\n# ${t.nome}\n\n${t.desc?t.desc+'\n\n':''}`;
+  const item=n=>`- ${wikiNota(IX,n,noteLabel(n))}: ${trocaMencoes(n.simples||n.texto||n.resumo||'',n,IX).replace(/\s+/g,' ').slice(0,180)} *(${livro(n.livro).t})*`;
+  for(const g of t.grupos){let s='';for(const it of g.itens){const L=N.filter(n=>itensDe(n,t.id).includes(it));if(L.length)s+=`### ${it}\n\n${L.map(item).join('\n')}\n\n`;else s+=`### ${it}\n\n*Ainda sem material.*\n\n`}o+=`## ${g.nome}\n\n${s}`}
+  const sem=N.filter(n=>!itensDe(n,t.id).length);if(sem.length)o+=`## Sem gaveta\n\n${sem.map(item).join('\n')}\n`;return o}
+function obsLista(titulo,tag,N,IX,intro){return `---\ntags: ["${tag}"]\n---\n\n# ${titulo}\n\n${intro?intro+'\n\n':''}`+N.map(n=>`## ${noteLabel(n)}\n\n*${wikiNota(IX,n,livro(n.livro).t)}${n.tipo==='acao'?' · '+stN(n.status):''}*\n\n${corpoNota(n,IX)}\n`).join('\n')}
+function obsConexoes(IX){const P=paresConexao(),C=S.notas.filter(n=>(n.links||[]).some(L=>L.r==='contradiz'));
+  return `---\ntags: ["conexoes"]\n---\n\n# Conexões entre fontes\n\n`+(P.length?P.map(p=>`- [[${IX.arq[p.a]}]] ↔ [[${IX.arq[p.b]}]]: ${p.n} ligaç${p.n===1?'ão':'ões'} (${Object.entries(p.r).map(([k,v])=>v+' '+relN(k)).join(', ')})`).join('\n'):'*Ainda sem ligações. Use @ nas anotações.*')+
+   (C.length?`\n\n## Contradições\n\n`+C.map(n=>`- ${wikiNota(IX,n,livro(n.livro).t+' › '+noteLabel(n))}: ${(n.links||[]).filter(L=>L.r==='contradiz').map(L=>'contradiz '+wiki(IX,L)).join('; ')}`).join('\n'):'')+'\n'}
+function obsInicio(IX){const F=S.livros.filter(b=>notasLivro(b.id).length);
+  return `---\ntags: ["indice"]\n---\n\n# A Forja\n\nExportado em ${new Date().toLocaleString('pt-BR')}. ${F.length} fontes com anotações, ${S.notas.length} anotações.\n\n## Temas\n\n${S.temas.map(t=>`- [[${obsNome(t.nome)}]]`).join('\n')}\n\n## Atalhos\n\n- [[Conceitos]]\n- [[Super insights]]\n- [[Ações]]\n- [[Conexões]]\n- [[Documento final]]\n\n## Fontes\n\n`+
+   FONTES.map(([k,,,,pl])=>{const L=F.filter(b=>fk(b)===k);return L.length?`### ${pl}\n\n`+L.sort((a,b)=>a.t.localeCompare(b.t,'pt')).map(b=>`- [[${IX.arq[b.id]}]]${b.a?' · '+b.a:''} (${notasLivro(b.id).length})`).join('\n')+'\n\n':''}).join('')}
+function obsidianFiles(){const IX=obsIndex(),out={'Início.md':obsInicio(IX)};
+  for(const b of S.livros)if(notasLivro(b.id).length||(b.perguntas||[]).length)out[`Fontes/${FONTE(fk(b))[4]}/${IX.arq[b.id]}.md`]=obsFonte(b,IX);
+  for(const t of S.temas)out[`Temas/${obsNome(t.nome)}.md`]=obsTema(t,IX);
+  const C=S.notas.filter(n=>n.tipo==='conceito'&&livro(n.livro)).sort((a,b)=>(a.termo||'').localeCompare(b.termo||'','pt'));
+  out['Conceitos.md']=`---\ntags: ["glossario"]\n---\n\n# Conceitos\n\nGlossário com as minhas palavras (${C.length}).\n\n`+C.map(n=>`- **${n.termo}**: ${trocaMencoes(n.simples||'',n,IX).replace(/\s+/g,' ')} ${wikiNota(IX,n,'↗ '+livro(n.livro).t)}`).join('\n')+'\n';
+  out['Super insights.md']=obsLista('Super insights','super-insight',S.notas.filter(n=>n.tipo==='super'&&livro(n.livro)),IX,'Ideias minhas que juntam duas ou mais fontes.');
+  out['Ações.md']=obsLista('Ações','acao',S.notas.filter(n=>n.tipo==='acao'&&livro(n.livro)).sort((a,b)=>ST.findIndex(s=>s[0]===a.status)-ST.findIndex(s=>s[0]===b.status)),IX);
+  out['Conexões.md']=obsConexoes(IX);
+  const seen={};for(const x of S.ideias||[]){let n=obsNome(x.titulo);if(seen[n])n+=' '+(++seen[n]);else seen[n]=1;out['Criações/'+n+'.md']=x.texto}
+  return out}
+
+/* ---------- documento final ---------- */
+const ORDEM=[['conceito','Conceitos'],['super','Super insights'],['ideia','Insights'],['dado','Dados e estudos'],['citacao','Citações'],['ensino','Como explicar ao público'],['acao','Aplicações testadas'],['recorda','Resumos'],['duvida','Dúvidas em aberto']];
+function refFonte(n){const b=livro(n.livro);return `${b.t}${b.a?', '+b.a:''}${n.pag?', '+pagL(b).toLowerCase()+' '+n.pag:''}`}
+function itemDossie(n){const f=k=>trocaMencoes(n[k],n,null).replace(/\s*\n\s*/g,' ');let s;
+  if(n.tipo==='conceito')s=`- **${n.termo}**: ${f('simples')}`;
+  else if(n.tipo==='recorda')s=`- **${n.cap||'Resumo'}**: ${n.resumo?f('resumo'):f('texto').slice(0,400)}`;
+  else if(n.tipo==='ensino')s=`- ${n.termo?'**'+n.termo+'**: ':''}${f('texto')}`;
+  else if(n.tipo==='citacao')s=`- “${f('texto')}”`;
+  else s=`- ${f('texto')}`;
+  s+=` *(${refFonte(n)})*`;const sub=[];
+  for(const[k,l]of [['exemplo',n.tipo==='ensino'?'Comparação':'Exemplo'],['liga','Liga com'],['porque','Por que funciona'],['publico','Para o público'],['uso','Como usar'],['quando','Quando e onde'],['resultado','Resultado'],['coment','Por que importa']])if(n[k]&&!(n.tipo==='ensino'&&k==='publico'))sub.push(`  - ${l}: ${f(k)}`);
+  if(n.tipo==='acao')sub.push('  - Situação: '+stN(n.status));
+  const rel=(n.links||[]).filter(L=>livro(L.b));if(rel.length)sub.push('  - Conexões: '+rel.map(L=>relN(L.r)+' “'+L.l+'”').join('; '));
+  return s+(sub.length?'\n'+sub.join('\n'):'')}
+function blocoTipos(N){return ORDEM.map(([k,l])=>{const L=N.filter(n=>n.tipo===k);return L.length?`#### ${l}\n\n${L.map(itemDossie).join('\n')}\n\n`:''}).join('')}
+function dossieMD(temaId){const t=tema(temaId)||S.temas[0],todas=S.notas.filter(n=>livro(n.livro)&&!n.demo),F=S.livros.filter(b=>todas.some(n=>n.livro===b.id));
+  const noTema=todas.filter(n=>inTema(n,t.id)),fora=todas.filter(n=>!inTema(n,t.id));
+  const cont=k=>F.filter(b=>fk(b)===k).length,tipos=FONTES.filter(x=>cont(x[0])).map(x=>cont(x[0])+' '+(cont(x[0])===1&&x[4].endsWith('s')?x[4].slice(0,-1):x[4]).toLowerCase()).join(', '),tn=t.nome+(/\.$/.test(t.nome)?'':'.');
+  let o=`# Documento final · ${t.nome}\n\n*Gerado pela A Forja em ${new Date().toLocaleDateString('pt-BR')}. ${F.length} fontes (${tipos||'nenhuma'}) e ${todas.length} anotações escritas com as minhas palavras.*\n\n`;
+  o+=`## Como usar este documento com uma IA\n\nAnexe este arquivo numa conversa com uma IA e cole o pedido abaixo. Cada ideia traz a fonte entre parênteses, para a IA poder citar de onde veio.\n\n> Este documento reúne tudo o que aprendi estudando ${F.length} fontes, organizado pelas partes do ${tn} Com base só no que está aqui: 1) diga qual é o fundamento da minha teoria, em poucas frases; 2) para cada parte, resuma a ideia central e as 3 evidências mais fortes, citando as fontes; 3) aponte onde as fontes se contradizem e qual posição parece mais sólida; 4) mostre as partes com pouco material, que eu preciso estudar mais; 5) sugira uma sequência de aulas para um curso prático, pé no chão, para o meu público.\n\n`;
+  o+=`## Visão geral\n\n`+t.grupos.map(g=>`**${g.nome}**\n\n`+g.itens.map(it=>{const L=noTema.filter(n=>itensDe(n,t.id).includes(it)),nf=new Set(L.map(n=>n.livro)).size;return `- ${it}: ${L.length?L.length+' anotaç'+(L.length===1?'ão':'ões')+' de '+nf+' fonte'+(nf===1?'':'s'):'sem material ainda'}`}).join('\n')).join('\n\n')+'\n\n';
+  for(const g of t.grupos){o+=`## ${g.nome}\n\n`;for(const it of g.itens){const L=noTema.filter(n=>itensDe(n,t.id).includes(it));o+=`### ${it}\n\n`+(L.length?blocoTipos(L):'*Ainda sem material.*\n\n')}}
+  const sem=noTema.filter(n=>!itensDe(n,t.id).length);if(sem.length)o+=`## No tema, ainda sem parte definida\n\n`+blocoTipos(sem);
+  if(fora.length){o+=`## Outras anotações\n\n*Material que ainda não foi ligado a ${t.nome}.*\n\n`;for(const b of F){const L=fora.filter(n=>n.livro===b.id);if(L.length)o+=`### ${b.t}\n\n`+blocoTipos(L)}}
+  const P=paresConexao();if(P.length){o+=`## Conexões entre fontes\n\n`+P.map(p=>`- ${livro(p.a).t} ↔ ${livro(p.b).t}: ${Object.entries(p.r).map(([k,v])=>v+' '+relN(k)).join(', ')}`).join('\n')+'\n\n';
+    const C=todas.filter(n=>(n.links||[]).some(L=>L.r==='contradiz'));if(C.length)o+=`### Onde as fontes discordam\n\n`+C.map(itemDossie).join('\n')+'\n\n'}
+  o+=`## Fontes estudadas\n\n`+FONTES.map(([k,,,,pl])=>{const L=F.filter(b=>fk(b)===k);return L.length?`### ${pl}\n\n`+L.sort((a,b)=>a.t.localeCompare(b.t,'pt')).map(b=>`- **${b.t}**${b.a?', '+b.a:''}${b.s?' · evidência '+b.s:''}${b.url?' · '+b.url:''} (${todas.filter(n=>n.livro===b.id).length} anotações)`).join('\n')+'\n\n':''}).join('');
+  return o}
+
+/* Markdown simples → Word (.docx), sem bibliotecas */
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function runs(s){return s.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/).filter(Boolean).map(p=>{let pr='';if(/^\*\*.+\*\*$/.test(p)){pr='<w:b/>';p=p.slice(2,-2)}else if(/^\*.+\*$/.test(p)){pr='<w:i/>';p=p.slice(1,-1)}
+  return `<w:r>${pr?'<w:rPr>'+pr+'</w:rPr>':''}<w:t xml:space="preserve">${xmlEsc(p)}</w:t></w:r>`}).join('')}
+function mdParaDocx(md){const P=[],para=(st,txt)=>P.push(`<w:p>${st?`<w:pPr><w:pStyle w:val="${st}"/></w:pPr>`:''}${runs(txt)}</w:p>`);
+  for(const raw of md.split('\n')){const l=raw.replace(/\s+$/,'');if(!l.trim())continue;let m;
+    if(m=l.match(/^(#{1,4}) (.*)/)){para(m[1].length===1?'Title':'Heading'+(m[1].length-1),m[2]);continue}
+    if(m=l.match(/^(\s*)- (.*)/)){para(m[1].length>=2?'Lista2':'Lista',(m[1].length>=2?'– ':'• ')+m[2]);continue}
+    if(m=l.match(/^> ?(.*)/)){para('Citacao',m[1]);continue}
+    para('',l)}
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${P.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const H=(id,nome,sz,bef,col,ital)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nome}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${bef}" w:after="120"/><w:outlineLvl w:val="${id==='Title'?0:+id.slice(-1)-1}"/></w:pPr><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:b/>${ital?'<w:i/>':''}<w:color w:val="${col}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  const sty=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+${H('Title','Title',40,0,'3A2A1A')}${H('Heading1','heading 1',32,360,'8A4F1E')}${H('Heading2','heading 2',26,280,'5A3A22')}${H('Heading3','heading 3',22,200,'5A3A22',1)}
+<w:style w:type="paragraph" w:styleId="Lista"><w:name w:val="Lista"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="80"/><w:ind w:left="360" w:hanging="240"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="Lista2"><w:name w:val="Lista 2"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="60"/><w:ind w:left="840" w:hanging="240"/></w:pPr><w:rPr><w:color w:val="555555"/><w:sz w:val="20"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Citacao"><w:name w:val="Citação"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="567" w:right="567"/><w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="C27A3A"/></w:pBdr></w:pPr><w:rPr><w:i/><w:color w:val="444444"/></w:rPr></w:style></w:styles>`;
+  return zipFiles({'[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`,
+    '_rels/.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'word/document.xml':doc,'word/styles.xml':sty},'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+function exportBox(){const tm=S.expTema||SC;
+  return `<div class="card" style="border-left-color:var(--gold)"><b>Exportar o seu conhecimento</b><p class="mut">O <b>documento final</b> junta tudo o que você anotou, de todas as fontes, organizado pelas partes do tema escolhido, com a fonte de cada ideia. Pronto para anexar numa IA e pedir o fundamento da sua teoria. O <b>cofre do Obsidian</b> é uma pasta de arquivos .md já ligados entre si: descompacte e abra a pasta no Obsidian, sem editar nada.</p>
+  <label for="exptema">Organizar o documento por</label><select class="f" id="exptema">${S.temas.map(t=>`<option value="${esc(t.id)}" ${t.id===tm?'selected':''}>${esc(t.nome)}</option>`).join('')}</select>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="expdocx">Documento final (Word)</button><button class="btn" data-a="expmd">Documento final (.md)</button><button class="btn" data-a="expobs">Cofre do Obsidian (.zip)</button></div></div>`}
+async function exportar(a){const tm=($('exptema')||{}).value||S.expTema||SC;S.expTema=tm;const t=tema(tm)||S.temas[0],d=hojeISO();
+  if(!S.notas.some(n=>!n.demo)){toast('Ainda não há anotações para exportar.');return}
+  if(a==='expmd')await entregar(`Documento final - ${obsNome(t.nome)} - ${d}.md`,new Blob([dossieMD(tm)],{type:'text/markdown'}));
+  if(a==='expdocx')await entregar(`Documento final - ${obsNome(t.nome)} - ${d}.docx`,mdParaDocx(dossieMD(tm)));
+  if(a==='expobs'){const f=obsidianFiles();f['Documento final.md']=dossieMD(tm);const z={};for(const[p,c]of Object.entries(f))z['A Forja/'+p]=c;await entregar(`A Forja - Obsidian - ${d}.zip`,zipFiles(z))}}
 
 /* ===== Google Drive: backup automático, sincronização e arquivos .md ===== */
 const DK='forja_drive';
@@ -662,12 +1308,14 @@ async function syncDrive(manual){
   try{
     const root=await folder('A Forja','root'),bk=await folder('backup',root);
     if(NEEDPULL||manual){const id=D.files[bk+'/forja-backup.json']||await findOne('forja-backup.json',bk,false);
-      if(id){D.files[bk+'/forja-backup.json']=id;try{const j=JSON.parse(await gapi('files/'+id+'?alt=media',{},true));if(j&&Array.isArray(j.notas))mergeData(j)}catch(e){if(e.message==='auth')throw e}}
+      if(id){D.files[bk+'/forja-backup.json']=id;let j=null;try{j=JSON.parse(await gapi('files/'+id+'?alt=media',{},true))}catch(e){if(e.message==='auth')throw e}
+      if(j&&j.cifrado){try{j=await openBackup(j)}catch(e){S.pendEnc=j;throw new Error('needpass')}}
+      if(j&&Array.isArray(j.notas))mergeData(j)}
       NEEDPULL=false}
     DIRTY=false;try{localStorage.setItem('forja_dirty','0')}catch(e){}
-    await putFile(bk,'forja-backup.json',backupJSON(),'application/json');
-    const md=mdFiles(),sub={};
-    const loc=async p=>{const i=p.indexOf('/');if(i<0)return[root,p];const dir=p.slice(0,i);sub[dir]=sub[dir]||await folder(dir,root);return[sub[dir],p.slice(i+1)]};
+    await putFile(bk,'forja-backup.json',await backupPayload(),'application/json');
+    const md=encOn()?{}:mdFiles(),sub={};
+    const loc=async p=>{const parts=p.split('/'),name=parts.pop();let par=root,acc='';for(const dir of parts){acc+=dir+'/';sub[acc]=sub[acc]||await folder(dir,par);par=sub[acc]}return[par,name]};
     const keep=new Set();
     for(const[path,text]of Object.entries(md)){const[par,name]=await loc(path);const key=par+'/'+name;keep.add(key);const h=hash(text);if(D.hashes[key]===h&&D.files[key])continue;await putFile(par,name,text,'text/markdown');D.hashes[key]=h;saveD()}
         for(const key of Object.keys(D.hashes))if(!keep.has(key))await trashFile(key);
@@ -676,7 +1324,7 @@ async function syncDrive(manual){
     if(manual)toast('Backup salvo no Google Drive.');
   }catch(e){
     DIRTY=true;try{localStorage.setItem('forja_dirty','1')}catch(x){}
-    SYNCERR=e.message==='auth'?'':!navigator.onLine?'':'Erro no Drive · toque para tentar';
+    SYNCERR=e.message==='auth'?'':e.message==='needpass'?'Backup com senha · abra Ajustes':!navigator.onLine?'':'Erro no Drive · toque para tentar';
     if(manual&&e.message!=='auth')toast('Não consegui falar com o Drive agora. Seus dados continuam salvos no aparelho.');
   }finally{SYNCING=false;soft();setSync()}
 }
@@ -711,7 +1359,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(setSync,60000);
 
 for(const el of [$('tabs'),$('side'),$('main'),$('right')]){el.addEventListener('click',onClick);el.addEventListener('input',onInput);el.addEventListener('change',onChange)}
-load();render();
+$('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin'){e.preventDefault();unlock()}});
+load();handleLaunch();render();
 if(D.on&&D.client)prepGIS().then(()=>{if(tokOk())syncDrive(false);else setSync()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
