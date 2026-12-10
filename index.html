@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Forja</title>
+<meta name="description" content="A Forja: transforme leitura em conhecimento que fica e em ação. Anote conceitos com as suas palavras, revise no tempo certo, organize por temas e aplique.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#151412"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark;--bg:#151412;--rail:#0e0d0c;--side:#1c1a17;--panel:#24211d;--card:#2c2823;--card2:#37312a;--line:#433b30;--ink:#f3ebdd;--mut:#b5a891;--acc:#c27a3a;--gold:#e8bf62;--on:#1c1712;--moss:#7d8f5a;--rust:#b5654a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:linear-gradient(135deg,var(--gold),var(--acc));border:0;color:var(--on)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr) 290px;min-height:100vh}
+.side{background:var(--side);padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px}
+.brand i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--acc));display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--on);font-family:Georgia,serif;font-size:20px}
+.brand b{font-family:Georgia,serif;font-size:20px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--mut);cursor:pointer;min-height:40px}
+.nav[aria-current=true],.nav:hover{background:var(--card);color:var(--ink)}
+.nav .n{margin-left:auto;font-size:12px;background:var(--card2);border-radius:99px;padding:0 8px;color:var(--ink)}
+.grp{font-size:12px;color:var(--mut);padding:16px 10px 4px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+main{padding:18px clamp(14px,2.5vw,32px) 90px;max-width:980px;width:100%}
+.top{display:flex;gap:10px;margin-bottom:18px}
+.top input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px}
+.right{background:var(--side);padding:18px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+.tabs{display:none}
+@media(max-width:1200px){.app{grid-template-columns:230px minmax(0,1fr)}.right{display:none}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .tabs{display:flex;position:sticky;top:0;background:var(--rail);border-bottom:1px solid var(--line);z-index:5}
+ .tabs button{flex:1;min-height:58px;border:0;background:none;color:var(--mut);font-size:12px;cursor:pointer;padding:0 2px}
+ .tabs button[aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+ .tabs .plus{flex:0 0 56px;margin:6px 2px;min-height:46px;border-radius:16px;background:linear-gradient(135deg,var(--gold),var(--acc));color:var(--on);font-size:26px;font-weight:700}
+ .tabs .n{display:inline-block;min-width:18px;border-radius:9px;background:var(--acc);color:var(--on);font-size:11px;font-weight:700;margin-left:2px}
+ main{padding-bottom:160px}
+ .top{flex-wrap:wrap}.top input{flex:1 1 100%}.top .sync{flex:1;max-width:none}}
+.hero{border-radius:22px;padding:clamp(20px,4vw,34px);background:radial-gradient(circle at 85% 10%,#f2b15a77 0,#0000 45%),radial-gradient(circle at 10% 120%,#6f8f4a55 0,#0000 50%),linear-gradient(120deg,#211d18,#4a3220 60%,#8a5a31);display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.hero h2{font-family:Georgia,serif;font-size:clamp(24px,3.4vw,34px);font-weight:600;text-wrap:balance}
+.hero p{margin:0;color:#efe3cf;max-width:560px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.kpi{background:#0005;border-radius:14px;padding:10px 12px;border:0;text-align:left;color:inherit;cursor:pointer}
+.kpi b{display:block;font-size:26px;font-weight:800;line-height:1.1}.kpi span{font-size:12.5px;color:#efe3cf}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 10px}
+.sec h3{font-size:18px;font-weight:700}
+.link{background:none;border:0;color:var(--gold);cursor:pointer;min-height:36px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.bk{background:var(--card);border-radius:16px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column}
+.cover{height:84px;position:relative;display:flex;align-items:flex-end;padding:10px 12px}
+.cover b{font-size:28px;font-weight:800;color:#ffffffd9;font-family:Georgia,serif}
+.cover .tg{position:absolute;top:8px;right:8px}
+.bk .bd{padding:10px 12px 12px}.bk h4{font-size:14.5px;line-height:1.3}
+.mut{color:var(--mut);font-size:13px}
+.tg{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#0004;color:#fff;margin:2px 4px 2px 0;font-weight:600}
+.tg.l{background:var(--card2);color:var(--ink)}
+.sv{background:#4f6b34!important}.sa{background:#8a6512!important}.sb{background:#4a4237!important}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--acc)}
+.card p{margin:6px 0}
+.card .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card h4{font-size:16px}
+.fld{margin:6px 0 0;font-size:14px}.fld b{color:var(--mut);font-weight:600;font-size:12.5px;display:block}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:22px 18px;text-align:center;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 13px;min-height:38px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,var(--gold),var(--acc));border-color:transparent;color:var(--on);font-weight:600}
+.chip .c{opacity:.7;font-size:12px;margin-left:4px}
+.box{background:var(--panel);border-radius:16px;padding:14px}
+.box h4{margin-bottom:6px}
+.bar{height:7px;border-radius:6px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--acc))}
+.gap{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit}
+.gap:hover,.gap[aria-pressed=true]{background:var(--card2)}
+.gap.low span:first-child::after{content:" · precisa de material";color:#e59a7c;font-size:12px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mut)}
+input.f,select.f,textarea.f{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
+textarea.f{min-height:96px;resize:vertical}
+textarea.f.big{min-height:150px}
+.tip{background:#e8bf6214;border:1px solid #e8bf6240;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#eadcc3;margin:10px 0}
+.tip b{color:var(--gold)}
+.step{display:flex;gap:12px;align-items:flex-start}.step>i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--gold)}
+.flash{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.flash .q{font-family:Georgia,serif;font-size:clamp(20px,3vw,26px);line-height:1.3;margin:6px 0 14px}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.grade button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;line-height:1.2}
+.grade button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.grade .g0{border-color:#9a4b3c}.grade .g3{border-color:#5f7a43}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start}
+.col{background:var(--panel);border-radius:16px;padding:12px}
+.col h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.out{white-space:pre-wrap}
+.pick{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:var(--card);cursor:pointer}
+.pick input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gold)}
+.sync{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.sync.s-ok{color:#a9c27f;border-color:#5f7a43}.sync.s-wait,.sync.s-sync{color:var(--gold);border-color:#8a6a2f}.sync.s-err,.sync.s-auth{color:#e59a7c;border-color:#9a4b3c}
+#toastbox{position:sticky;top:0;height:0;z-index:30}.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);max-width:92vw;background:var(--gold);color:var(--on);font-weight:700;padding:10px 18px;border-radius:12px;z-index:20;text-align:center}
+.prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}.prog .bar{flex:1}
+details.how{background:var(--panel);border-radius:14px;padding:10px 14px;margin:10px 0}
+details.how summary{cursor:pointer;font-weight:600}
+details.how li{margin:6px 0;font-size:14px}
+</style></head><body>
+<div id="toastbox" aria-live="polite"></div>
+<nav class="tabs" id="tabs" aria-label="Seções"></nav>
+<div class="app">
+<aside class="side" id="side"></aside>
+<main id="main"><p style="color:var(--mut)">Carregando…</p></main>
+<aside class="right" id="right"></aside>
+</div>
+<script>
+
+'use strict';
+const BOOKS=[{"id": "a-coragem-de-nao-agradar-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de não agradar", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Muros", "s": "branco", "u": "Teleologia de Adler, separação de tarefas, coragem de ouvir um não"}, {"id": "a-coragem-de-ser-feliz-ichiro-kishimi-e-fumitake-koga", "t": "A coragem de ser feliz", "a": "Ichiro Kishimi e Fumitake Koga", "e": "Muros", "s": "branco", "u": "Encorajamento e sentimento de comunidade; base da mentalidade do gestor"}, {"id": "como-chegar-ao-sim-com-voce-mesmo-william-ury", "t": "Como chegar ao sim com você mesmo", "a": "William Ury", "e": "Muros", "s": "branco", "u": "Lidar com as próprias reações antes de negociar"}, {"id": "value-proposition-design-osterwalder-e-colegas", "t": "Value Proposition Design", "a": "Osterwalder e colegas", "e": "1. Pesquisar", "s": "branco", "u": "Mapa de dores, ganhos e tarefas do cliente"}, {"id": "o-caminho-do-cliente", "t": "O caminho do cliente", "a": "", "e": "1. Pesquisar", "s": "branco", "u": "Jornada do cliente até a compra"}, {"id": "venda-a-mente-nao-ao-cliente-jurgen-klaric", "t": "Venda à mente, não ao cliente", "a": "Jürgen Klaric", "e": "1. Pesquisar", "s": "branco", "u": "Motivos de compra (sem a teoria do cérebro reptiliano)"}, {"id": "os-passos-da-venda-raul-candeloro", "t": "Os passos da venda", "a": "Raul Candeloro", "e": "1. Pesquisar", "s": "branco", "u": "Sequência completa da venda no mercado brasileiro"}, {"id": "prospeccao-fanatica-jeb-blount", "t": "Prospecção fanática", "a": "Jeb Blount", "e": "1. Pesquisar", "s": "branco", "u": "Rotina e disciplina para manter o funil cheio"}, {"id": "cold-calling-sucks-armand-farrokh-e-nick-cegelski", "t": "Cold Calling Sucks", "a": "Armand Farrokh e Nick Cegelski", "e": "1. Pesquisar", "s": "amarelo", "u": "Roteiro da ligação fria, com dados da Gong"}, {"id": "spin-selling-neil-rackham", "t": "SPIN Selling", "a": "Neil Rackham", "e": "2. Analisar", "s": "amarelo", "u": "Perguntas de situação, problema, implicação e necessidade"}, {"id": "como-conversar-ailton-amelio-da-silva", "t": "Como conversar", "a": "Ailton Amélio da Silva", "e": "2. Analisar", "s": "amarelo", "u": "Escuta, conexão e leitura do cliente"}, {"id": "o-catalisador-jonah-berger", "t": "O catalisador", "a": "Jonah Berger", "e": "3. Neutralizar", "s": "amarelo", "u": "Tirar as barreiras da mudança em vez de empurrar"}, {"id": "negocie-como-se-sua-vida-dependesse-disso-chris-voss", "t": "Negocie como se sua vida dependesse disso", "a": "Chris Voss", "e": "3. Neutralizar", "s": "branco", "u": "Auditoria de acusações: dizer a objeção antes do cliente"}, {"id": "objecoes-jeb-blount", "t": "Objeções", "a": "Jeb Blount", "e": "3. Neutralizar", "s": "branco", "u": "Tratar a objeção na hora"}, {"id": "livro-dos-maus-argumentos-ali-almossawi", "t": "Livro dos maus argumentos", "a": "Ali Almossawi", "e": "3. Neutralizar", "s": "branco", "u": "Reconhecer e evitar falácias"}, {"id": "argumentacao-jose-luiz-fiorin", "t": "Argumentação", "a": "José Luiz Fiorin", "e": "4. Tecer", "s": "branco", "u": "Perelman e Aristóteles em português; base dos 8 blocos"}, {"id": "a-arte-de-argumentar-antonio-suarez-abreu", "t": "A arte de argumentar", "a": "Antônio Suárez Abreu", "e": "4. Tecer", "s": "branco", "u": "Argumentação prática, unindo razão e emoção"}, {"id": "thank-you-for-arguing-jay-heinrichs", "t": "Thank You for Arguing", "a": "Jay Heinrichs", "e": "4. Tecer", "s": "branco", "u": "Ethos, pathos e logos em conversas reais"}, {"id": "flip-the-script-oren-klaff", "t": "Flip the Script", "a": "Oren Klaff", "e": "4. Tecer", "s": "branco", "u": "O cliente chega sozinho à conclusão; apoia a Virada"}, {"id": "apresentacoes-convincentes-nancy-duarte", "t": "Apresentações convincentes", "a": "Nancy Duarte", "e": "4. Tecer", "s": "branco", "u": "Estrutura narrativa da apresentação"}, {"id": "storybrand-2-0-donald-miller", "t": "Storybrand 2.0", "a": "Donald Miller", "e": "4. Tecer", "s": "branco", "u": "O cliente é o herói, o vendedor é o guia"}, {"id": "redacao-publicitaria-a-pratica-na-pratica-zeca-martins", "t": "Redação publicitária: a prática na prática", "a": "Zeca Martins", "e": "4. Tecer", "s": "branco", "u": "Processo prático de escrever uma peça"}, {"id": "redacao-publicitaria-joao-anzanello-carrascoza", "t": "Redação publicitária", "a": "João Anzanello Carrascoza", "e": "4. Tecer", "s": "branco", "u": "Discurso deliberativo de Aristóteles aplicado ao anúncio"}, {"id": "como-escrever-uma-copy-que-vende-ray-edwards", "t": "Como escrever uma copy que vende", "a": "Ray Edwards", "e": "4. Tecer", "s": "branco", "u": "Estrutura de texto de venda para roteiro e página"}, {"id": "copywriting-persuasivo-andy-maslen", "t": "Copywriting persuasivo", "a": "Andy Maslen", "e": "4. Tecer", "s": "branco", "u": "Escrever para o leitor e suas emoções"}, {"id": "arsenal-de-copywriting", "t": "Arsenal de copywriting", "a": "", "e": "4. Tecer", "s": "branco", "u": "Modelos e fórmulas de texto de venda para os kits"}, {"id": "brevidade-inteligente-vandehei-allen-e-schwartz", "t": "Brevidade inteligente", "a": "VandeHei, Allen e Schwartz", "e": "4. Tecer", "s": "branco", "u": "Mensagens curtas para WhatsApp e roteiros"}, {"id": "o-guia-da-redacao-nota-1000-profinho", "t": "O guia da redação nota 1000", "a": "Profinho", "e": "4. Tecer", "s": "branco", "u": "Tese, argumento e conclusão; didática passo a passo"}, {"id": "as-armas-da-persuasao-robert-cialdini", "t": "As armas da persuasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "verde", "u": "Os princípios da influência"}, {"id": "sim-50-segredos-da-ciencia-da-persuasao-cialdini-e-colegas", "t": "Sim! 50 segredos da ciência da persuasão", "a": "Cialdini e colegas", "e": "5. Embutir", "s": "amarelo", "u": "Pequenas mudanças de mensagem testadas em estudos"}, {"id": "pre-suasao-robert-cialdini", "t": "Pré-suasão", "a": "Robert Cialdini", "e": "5. Embutir", "s": "amarelo", "u": "Preparar a atenção antes da mensagem"}, {"id": "storynomics-robert-mckee", "t": "Storynomics", "a": "Robert McKee", "e": "5. Embutir", "s": "branco", "u": "História como ferramenta de venda"}, {"id": "sell-with-a-story-paul-smith", "t": "Sell with a Story", "a": "Paul Smith", "e": "5. Embutir", "s": "branco", "u": "As histórias que o vendedor deve ter prontas; base da Prova espelho"}, {"id": "ofertas-de-us-100-milhoes-alex-hormozi", "t": "Ofertas de US$ 100 milhões", "a": "Alex Hormozi", "e": "6. Solucionar", "s": "branco", "u": "Oferta irresistível, bônus, garantia e escada de valor"}, {"id": "negociacao-peter-sander", "t": "Negociação", "a": "Peter Sander", "e": "6. Solucionar", "s": "branco", "u": "Fechamento, concessões e condições"}, {"id": "vendas-virtuais-jeb-blount", "t": "Vendas virtuais", "a": "Jeb Blount", "e": "6. Solucionar", "s": "branco", "u": "Fechar por vídeo, telefone e WhatsApp"}, {"id": "a-loja-que-vende-dino-gueno", "t": "A loja que vende", "a": "Dino Gueno", "e": "6. Solucionar", "s": "branco", "u": "Venda no ponto físico do varejo"}, {"id": "como-chegar-ao-sim-fisher-ury-e-patton", "t": "Como chegar ao sim", "a": "Fisher, Ury e Patton", "e": "Prumo", "s": "amarelo", "u": "Negociar por interesses, não por posições"}, {"id": "pensar-em-apostas-annie-duke", "t": "Pensar em apostas", "a": "Annie Duke", "e": "Prumo", "s": "amarelo", "u": "Decidir sob incerteza"}, {"id": "pitch-anything-oren-klaff", "t": "Pitch Anything", "a": "Oren Klaff", "e": "Prumo", "s": "branco", "u": "Controle de enquadramento e status (sem o 'cérebro de crocodilo')"}, {"id": "jogos-de-poder-henrik-fexeus", "t": "Jogos de poder", "a": "Henrik Fexeus", "e": "Prumo", "s": "branco", "u": "Dinâmicas de status na conversa"}, {"id": "pensando-em-sistemas-donella-meadows", "t": "Pensando em sistemas", "a": "Donella Meadows", "e": "Prumo", "s": "branco", "u": "Gargalos e ciclos do processo de venda"}, {"id": "contagio-jonah-berger", "t": "Contágio", "a": "Jonah Berger", "e": "7. Multiplicar", "s": "amarelo", "u": "Os 6 princípios do boca a boca"}, {"id": "maquina-de-indicacoes-john-jantsch", "t": "Máquina de indicações", "a": "John Jantsch", "e": "7. Multiplicar", "s": "branco", "u": "Sistema de indicação contínua"}, {"id": "criando-clientes-vendedores-noll", "t": "Criando clientes vendedores", "a": "Noll", "e": "7. Multiplicar", "s": "branco", "u": "Clientes satisfeitos viram promotores"}, {"id": "customer-success-steinman-murphy-e-mehta", "t": "Customer Success", "a": "Steinman, Murphy e Mehta", "e": "Reparador de brechas", "s": "branco", "u": "Retenção e expansão"}, {"id": "customer-success-hiram-b-damn", "t": "Customer Success", "a": "Hiram B. Damn", "e": "Reparador de brechas", "s": "branco", "u": "Sucesso do cliente"}, {"id": "gestao-do-relacionamento-e-customer-experience-roberto-madru", "t": "Gestão do relacionamento e customer experience", "a": "Roberto Madruga", "e": "Reparador de brechas", "s": "branco", "u": "Relacionamento e experiência no pós-venda"}, {"id": "leads-de-us-100-milhoes-alex-hormozi", "t": "Leads de US$ 100 milhões", "a": "Alex Hormozi", "e": "7. Multiplicar", "s": "branco", "u": "Gerar e reativar contatos"}, {"id": "demanda-infinita", "t": "Demanda infinita", "a": "", "e": "7. Multiplicar", "s": "branco", "u": "Gerar demanda contínua para o funil"}, {"id": "segredos-do-trafego-russell-brunson", "t": "Segredos do tráfego", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Atrair clientes para o funil"}, {"id": "segredos-ponto-com-russell-brunson", "t": "Segredos ponto com", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Funis e escada de valor"}, {"id": "segredos-dos-experts-russell-brunson", "t": "Segredos dos experts", "a": "Russell Brunson", "e": "7. Multiplicar", "s": "branco", "u": "Vender conhecimento e criar autoridade"}, {"id": "ouse-ser-diferente-pedro-superti", "t": "Ouse ser diferente", "a": "Pedro Superti", "e": "7. Multiplicar", "s": "branco", "u": "Diferenciação da oferta"}, {"id": "treinamento-e-desenvolvimento-roberto-madruga", "t": "Treinamento e desenvolvimento", "a": "Roberto Madruga", "e": "Neemias", "s": "branco", "u": "Desenho das aulas e da trilha"}, {"id": "as-vantagens-da-ia-jeb-blount-e-anthony-iannarino", "t": "As vantagens da IA", "a": "Jeb Blount e Anthony Iannarino", "e": "Neemias", "s": "branco", "u": "IA na venda e nos kits"}, {"id": "gestao-de-vendas-5a-ed-fgv-management", "t": "Gestão de vendas (5ª ed.)", "a": "FGV Management", "e": "Neemias", "s": "amarelo", "u": "Base acadêmica da gestão comercial"}, {"id": "resolucao-de-conflitos-ury-brett-e-goldberg", "t": "Resolução de conflitos", "a": "Ury, Brett e Goldberg", "e": "Reparador de brechas", "s": "amarelo", "u": "Conflitos na equipe e com clientes"}, {"id": "the-sales-acceleration-formula-mark-roberge", "t": "The Sales Acceleration Formula", "a": "Mark Roberge", "e": "Neemias", "s": "amarelo", "u": "Contratar e treinar com dados"}, {"id": "o-crm-no-contexto-da-ciencia-do-consumo", "t": "O CRM no contexto da ciência do consumo", "a": "", "e": "Neemias", "s": "amarelo", "u": "CRM com base no comportamento do consumidor"}, {"id": "the-sales-enablement-playbook-cory-bray-e-hilmon-sorey", "t": "The Sales Enablement Playbook", "a": "Cory Bray e Hilmon Sorey", "e": "Neemias", "s": "branco", "u": "Integração e treinamento contínuo da equipe"}, {"id": "gestao-de-vendas-5-0-claudio-tomanini", "t": "Gestão de vendas 5.0", "a": "Claudio Tomanini", "e": "Neemias", "s": "branco", "u": "Gestão comercial atual"}, {"id": "tecnicas-de-vendas-serie-cademp-fgv", "t": "Técnicas de vendas", "a": "Série Cademp, FGV", "e": "Neemias", "s": "branco", "u": "Fundamentos do processo de venda"}, {"id": "os-30-maiores-desafios-de-vendas-candeloro-e-jungton", "t": "Os 30 maiores desafios de vendas", "a": "Candeloro e Jungton", "e": "Neemias", "s": "branco", "u": "Problemas da equipe e soluções"}, {"id": "crm-no-varejo", "t": "CRM no varejo", "a": "", "e": "Neemias", "s": "branco", "u": "CRM aplicado à loja"}, {"id": "business-model-generation-osterwalder-e-pigneur", "t": "Business Model Generation", "a": "Osterwalder e Pigneur", "e": "Seu negócio", "s": "branco", "u": "Modelo de negócio do método"}, {"id": "plano-de-negocios-com-canvas-jose-dornelas", "t": "Plano de negócios com Canvas", "a": "José Dornelas", "e": "Seu negócio", "s": "branco", "u": "Plano de negócio do método"}, {"id": "a-mente-vencendo-o-humor-dennis-greenberger-e-christine-padesky", "t": "A mente vencendo o humor", "a": "Dennis Greenberger e Christine Padesky", "e": "Muros", "s": "verde", "u": "Terapia cognitiva na prática: identificar e mudar pensamentos que travam o vendedor"}, {"id": "motivacao-3-0-daniel-h-pink", "t": "Motivação 3.0", "a": "Daniel H. Pink", "e": "Muros", "s": "amarelo", "u": "Autonomia, domínio e propósito"}, {"id": "ideias-que-colam-chip-heath-e-dan-heath", "t": "Ideias que colam", "a": "Chip Heath e Dan Heath", "e": "4. Tecer", "s": "amarelo", "u": "Mensagens simples, concretas e com história"}, {"id": "a-arte-da-estrategia-avinash-dixit-e-barry-nalebuff", "t": "A arte da estratégia", "a": "Avinash Dixit e Barry Nalebuff", "e": "Prumo", "s": "amarelo", "u": "Teoria dos jogos aplicada: prever o próximo movimento"}, {"id": "genio-da-negociacao-deepak-malhotra-e-max-bazerman", "t": "Gênio da negociação", "a": "Deepak Malhotra e Max Bazerman", "e": "Prumo", "s": "amarelo", "u": "Negociação com base em pesquisa: interesses, ancoragem e impasses"}];
+/* ================= A FORJA ================= */
+const SC='sete-colunas';
+const PARTES=["Fundamento","Muros","1. Pesquisar","2. Analisar","3. Neutralizar","4. Tecer","5. Embutir","6. Solucionar","7. Multiplicar","Prumo","Reparador de brechas","Neemias","Seu negócio"];
+const BLOCOS=["Espelho","Custo","Virada","Mecanismo","Prova espelho","Pré-objeção","Oferta","Decisão"];
+const HUE={"Fundamento":"#8b7d6b","Muros":"#7d8f5a","1. Pesquisar":"#a5824f","2. Analisar":"#6f8a7a","3. Neutralizar":"#c08a3e","4. Tecer":"#8a6a4f","5. Embutir":"#b0703f","6. Solucionar":"#d1a54a","7. Multiplicar":"#5f7a43","Prumo":"#9a4b3c","Reparador de brechas":"#b5654a","Neemias":"#7a5a48","Seu negócio":"#c2a27a"};
+const PAL=["#c27a3a","#7d8f5a","#6f8a7a","#b5654a","#d1a54a","#8f9a6a","#9a4b3c","#a5824f","#5f7a43","#8a6a4f"];
+const OLD2NEW={"Mentalidade":"Muros","0 Pesquisar":"1. Pesquisar","Rota ANTES e prospecção":"1. Pesquisar","Analisar":"2. Analisar","Neutralizar":"3. Neutralizar","Tecer":"4. Tecer","Embutir":"5. Embutir","Solucionar":"6. Solucionar","Multiplicar":"7. Multiplicar","Estratégia":"Prumo","Ensinar":"Neemias","Gestão da equipe":"Neemias","Seu negócio":"Seu negócio"};
+const TIPOS=[["conceito","Conceito"],["ideia","Ideia"],["citacao","Citação curta"],["dado","Dado ou estudo"],["acao","Ação"],["duvida","Dúvida"],["recorda","Recordação"]];
+const ST=[["fazer","A fazer"],["testando","Testando"],["feito","Virou prática"],["descartado","Descartado"]];
+const FORMATOS={
+ aula:["Aula","Objetivo, explicação, exemplo e exercício"],kit:["Kit prático","Teoria, exemplo, ficha e checklist"],roteiro:["Roteiro de conversa","Falas e perguntas na ordem"],
+ palestra:["Palestra","Abertura, blocos e fechamento"],post:["Post","Gancho, ideia e chamada"],ebook:["E-book","Capítulos com introdução e conclusão"],
+ modulo:["Módulo de curso","Aulas com objetivos e tópicos"],exercicio:["Exercícios","Atividades para fixar"],capitulo:["Capítulo","Texto corrido com subtítulos"],
+ resumo:["Resumo","As ideias centrais em poucas linhas"],flash:["Perguntas de revisão","Perguntas e respostas curtas"],mapa:["Mapa de conceitos","Como as ideias se ligam"],
+ explicar:["Explicação simples","Como se fosse para um amigo de 12 anos"],plano:["Plano de ação","Passos, prazos e como medir"],habito:["Hábito","Gatilho, ação, recompensa e registro"]};
+const MODELOS={
+ curso:{nome:"Curso",grupos:[{nome:"Módulos",itens:["Módulo 1","Módulo 2","Módulo 3"]}],formatos:["aula","modulo","exercicio","post"]},
+ livro:{nome:"Escrever livro ou e-book",grupos:[{nome:"Capítulos",itens:["Introdução","Capítulo 1","Capítulo 2","Conclusão"]}],formatos:["capitulo","ebook","resumo","post"]},
+ estudo:{nome:"Estudo",grupos:[{nome:"Assuntos",itens:["Assunto 1","Assunto 2"]}],formatos:["resumo","flash","mapa","explicar"]},
+ vida:{nome:"Vida e hábitos",grupos:[{nome:"Áreas",itens:["Espiritual","Família","Saúde","Finanças","Trabalho"]}],formatos:["plano","habito","resumo"]},
+ branco:{nome:"Em branco",grupos:[],formatos:["resumo","explicar","post"]}};
+const TEMA_SC={id:SC,nome:"Método Sete Colunas",cor:"#c27a3a",modelo:"curso",selo:true,
+ desc:"Método de vendas 1 a 1 em que a apresentação responde às objeções antes que elas apareçam. Arquitetura: fundamento (a ciência), muros (mentalidade e domínio próprio), sete colunas da venda (Pesquisar, Analisar, Neutralizar, Tecer, Embutir, Solucionar, Multiplicar), prumo (estratégia), reparador de brechas (recuperação de vendas e clientes) e Neemias (gestão e ensino da equipe). Vocabulário em português: interessado em vez de lead, conversa de venda em vez de call, retorno em vez de follow-up.",
+ grupos:[{nome:"Partes da casa",itens:PARTES},{nome:"Blocos da apresentação",itens:BLOCOS}],formatos:["aula","kit","roteiro","post","palestra","ebook"],at:0,up:0};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id);
+const DAY=864e5;
+const dia0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hcol=s=>HUE[s]||PAL[[...String(s||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const ini=t=>String(t).split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||String(t)[0]||'?';
+const seloC=s=>s==='verde'?'sv':s==='amarelo'?'sa':'sb';
+const tipoN=k=>(TIPOS.find(t=>t[0]===k)||TIPOS[1])[1];
+const stN=k=>(ST.find(t=>t[0]===k)||ST[0])[1];
+
+let S={view:'hoje',livros:[],notas:[],temas:[],ideias:[],sessoes:[],revlog:{},dels:{},draft:null,cap:null,book:null,tema:null,item:'',bf:'todos',q:'',rev:null,build:null,sess:null};
+const AIK='forja_ia';let AI={on:false,key:'',model:'claude-sonnet-5-5'};try{AI=Object.assign(AI,JSON.parse(localStorage.getItem(AIK)||'{}'))}catch(e){}
+const aiOn=()=>AI.on&&AI.key;
+const livro=id=>S.livros.find(b=>b.id===id);
+const tema=id=>S.temas.find(t=>t.id===id);
+const inTema=(n,tid)=>(n.dest||[]).some(x=>x===tid||x.startsWith(tid+'|'));
+const itensDe=(n,tid)=>(n.dest||[]).filter(x=>x.startsWith(tid+'|')).map(x=>x.slice(tid.length+1));
+const notasLivro=id=>S.notas.filter(n=>n.livro===id);
+const fimHoje=()=>dia0(Date.now())+DAY-1;
+const paraRevisar=()=>S.notas.filter(n=>n.rev&&n.rev.due<=fimHoje());
+const acoesAbertas=()=>S.notas.filter(n=>n.tipo==='acao'&&(n.status||'fazer')!=='feito'&&n.status!=='descartado');
+const novoRev=(hoje)=>({due:hoje?Date.now():dia0(Date.now())+DAY,int:0,ease:2.5,n:0});
+function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;$('toastbox').append(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- dados ---------- */
+function dataObj(){return{livros:S.livros,notas:S.notas,temas:S.temas,ideias:S.ideias,sessoes:S.sessoes,revlog:S.revlog,apagados:S.dels}}
+function persist(){try{localStorage.setItem('forja_data',JSON.stringify(dataObj()));localStorage.setItem('forja_draft',JSON.stringify(S.draft))}catch(e){toast('Memória do aparelho cheia. Exporte um backup.')}}
+function commit(){persist();markDirty()}
+const touch=x=>{x.up=Date.now();return x};
+function seedLivros(){return BOOKS.map(b=>Object.assign({status:'quero',pag:'',total:'',perguntas:[],obj:'',at:0,up:0},b))}
+/* converte dados do Arquivo do Sábio (versão anterior) */
+function fromArquivo(livros,insights,ideias){
+  const L=(livros||[]).filter(b=>b&&b.id).map(b=>Object.assign({status:'quero',pag:'',total:'',perguntas:[],obj:''},b,{e:OLD2NEW[b.e]||b.e,at:b.at||Date.now(),up:b.up||Date.now()}));
+  const mapT={insight:'ideia',super:'ideia',dado:'dado',acao:'acao',cit:'citacao'};
+  const N=(insights||[]).filter(i=>i&&i.id).map(i=>({id:i.id,livro:i.book,tipo:mapT[i.tipo]||'ideia',destaque:i.tipo==='super',texto:i.texto||'',pag:i.pag||'',tags:[],
+    dest:[SC,...(i.etapas||[]).map(e=>SC+'|'+(OLD2NEW[e]||e)),...(i.blocos||[]).map(b=>SC+'|'+b)],status:i.tipo==='acao'?'fazer':undefined,
+    rev:i.tipo==='acao'?null:novoRev(true),at:i.at||Date.now(),up:i.up||i.at||Date.now()}));
+  const I=(ideias||[]).filter(x=>x&&x.id).map(x=>({id:x.id,tema:SC,titulo:x.titulo,fmt:x.fmt,texto:x.texto,fontes:x.fontes||[],at:x.at||Date.now(),up:x.up||x.at||Date.now()}));
+  return{livros:L,notas:N,ideias:I};
+}
+const stamp=x=>x.up||x.at||0;
+function mergeList(a,b){const m=new Map();for(const x of [...a,...(b||[])]){if(!x||typeof x.id!=='string')continue;const o=m.get(x.id);if(!o||stamp(x)>stamp(o))m.set(x.id,x)}return[...m.values()].filter(x=>!(S.dels[x.id]>stamp(x)))}
+function mergeData(j){
+  if(j&&j.app==='Arquivo do Sábio'){const c=fromArquivo(j.livros,j.insights,j.ideias);j={livros:c.livros,notas:c.notas,ideias:c.ideias,apagados:j.apagados}}
+  for(const[k,v]of Object.entries(j.apagados||{}))if(typeof v==='number'&&!(S.dels[k]>=v))S.dels[k]=v;
+  S.livros=mergeList(S.livros,j.livros);S.notas=mergeList(S.notas,j.notas);S.temas=mergeList(S.temas,j.temas);S.ideias=mergeList(S.ideias,j.ideias);S.sessoes=mergeList(S.sessoes,j.sessoes);
+  for(const[k,v]of Object.entries(j.revlog||{}))if(typeof v==='number'&&!(S.revlog[k]>=v))S.revlog[k]=v;
+  const r=j.rascunho;if(r&&typeof r.at==='number'&&(!S.draft||r.at>S.draft.at)&&!S.cap)S.draft=r;
+  if(!S.temas.some(t=>t.id===SC)&&!S.dels[SC])S.temas.unshift(Object.assign({},TEMA_SC));
+  persist();
+}
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem('forja_data')||'null')}catch(e){}
+  if(d){S.livros=d.livros||[];S.notas=d.notas||[];S.temas=d.temas||[];S.ideias=d.ideias||[];S.sessoes=d.sessoes||[];S.revlog=d.revlog||{};S.dels=d.apagados||{}}
+  else{
+    S.livros=seedLivros();S.temas=[Object.assign({},TEMA_SC)];
+    try{const g=k=>JSON.parse(localStorage.getItem(k)||'[]');const c=fromArquivo(g('arq_livros'),g('arq_insights'),g('arq_ideias'));
+      if(c.notas.length||c.livros.length||c.ideias.length){S.livros=mergeList(S.livros,c.livros);S.notas=c.notas;S.ideias=c.ideias;setTimeout(()=>toast(c.notas.length===1?'1 anotação do Arquivo do Sábio veio para A Forja.':c.notas.length+' anotações do Arquivo do Sábio vieram para A Forja.'),600)}
+      const od=JSON.parse(localStorage.getItem('arq_drive')||'null');if(od&&od.client)localStorage.setItem('forja_drive',JSON.stringify({client:od.client,auto:true,on:false}));
+    }catch(e){}
+    persist();
+  }
+  try{S.draft=JSON.parse(localStorage.getItem('forja_draft')||'null')}catch(e){}
+  try{S.sess=JSON.parse(localStorage.getItem('forja_sess')||'null')}catch(e){}
+}
+function backupJSON(){return JSON.stringify(Object.assign({app:'A Forja',versao:1,criado:new Date().toISOString()},dataObj(),{rascunho:S.draft}),null,1)}
+
+/* ---------- pedaços de tela ---------- */
+const cov=b=>{const c=hcol(b.e);return `background:radial-gradient(circle at 85% 15%,#f2b15a55 0,#0000 50%),linear-gradient(135deg,#1f1a15,${c})`};
+function bookCard(b){const n=notasLivro(b.id).length,pr=b.total?Math.min(100,Math.round((+b.pag||0)/(+b.total)*100)):0;
+  return `<button class="bk" data-a="open" data-id="${esc(b.id)}"><div class="cover" style="${cov(b)}"><b>${esc(ini(b.t))}</b>${b.s?`<span class="tg ${seloC(b.s)}">${esc(b.s)}</span>`:''}</div><div class="bd"><h4>${esc(b.t)}</h4><div class="mut">${esc(b.a||'')}</div>
+  <div style="margin-top:6px">${b.status==='lendo'?'<span class="tg l">Lendo</span>':b.status==='lido'?'<span class="tg l">Lido</span>':''}${b.e?`<span class="tg l">${esc(b.e)}</span>`:''}<span class="tg l">${n} nota${n===1?'':'s'}</span></div>
+  ${b.status==='lendo'&&b.total?`<div class="prog" style="margin-top:6px"><div class="bar"><i style="width:${pr}%"></i></div>${pr}%</div>`:''}</div></button>`}
+function destTags(n){return S.temas.filter(t=>inTema(n,t.id)).map(t=>{const it=itensDe(n,t.id);return it.length?it.map(x=>`<span class="tg" style="background:${hcol(x)}66">${esc(x)}</span>`).join(''):`<span class="tg" style="background:${t.cor}66">${esc(t.nome)}</span>`}).join('')}
+function noteCard(n,acts=true){
+  const b=livro(n.livro),c=n.tipo==='conceito'?'var(--gold)':n.tipo==='acao'?'var(--moss)':n.tipo==='duvida'?'var(--rust)':b?hcol(b.e):'var(--acc)';
+  let body='';
+  if(n.tipo==='conceito')body=`<h4>${esc(n.termo||'Conceito')}</h4>${n.simples?`<p>${esc(n.simples)}</p>`:''}${n.exemplo?`<div class="fld"><b>Exemplo</b>${esc(n.exemplo)}</div>`:''}${n.liga?`<div class="fld"><b>Liga com</b>${esc(n.liga)}</div>`:''}`;
+  else if(n.tipo==='acao')body=`<p><b>${esc(n.texto)}</b></p>${n.quando?`<div class="fld"><b>Quando e onde</b>${esc(n.quando)}</div>`:''}${n.resultado?`<div class="fld"><b>Resultado</b>${esc(n.resultado)}</div>`:''}`;
+  else body=`<p>${n.tipo==='citacao'?'“'+esc(n.texto)+'”':esc(n.texto)}</p>${n.coment?`<div class="fld"><b>Por que importa</b>${esc(n.coment)}</div>`:''}`;
+  return `<div class="card" style="border-left-color:${c}"><span class="tg l">${tipoN(n.tipo)}${n.destaque?' ★':''}</span>${n.tipo==='acao'?`<span class="tg l">${stN(n.status)}</span>`:''}${destTags(n)}${(n.tags||[]).map(t=>`<span class="tg l">#${esc(t)}</span>`).join('')}
+  ${body}<div class="mut" style="margin-top:6px">${b?esc(b.t):'Sem livro'}${n.pag?' · p. '+esc(n.pag):''}${n.rev?(n.rev.due<=fimHoje()?' · revisar hoje':' · revisar em '+new Date(n.rev.due).toLocaleDateString('pt-BR')):''}</div>
+  ${acts?`<div class="acts">${n.tipo==='acao'&&n.status!=='feito'?`<button class="btn sm" data-a="stnext" data-id="${n.id}">${n.status==='testando'?'Virou prática':'Comecei a testar'}</button>`:''}<button class="btn sm" data-a="edit" data-id="${n.id}">Editar</button><button class="btn sm ghost" data-a="delnota" data-id="${n.id}">Apagar</button></div>`:''}</div>`}
+function draftBanner(){const r=S.draft;if(!r||!r.d||S.cap)return'';const d=r.d,t=(d.texto||d.termo||d.simples||'').trim();if(!t)return'';const b=livro(d.livro);
+  return `<div class="card" style="border-left-color:var(--gold)"><b>Anotação pela metade</b><p>${esc(t.slice(0,160))}${t.length>160?'…':''}</p><div class="mut">${b?esc(b.t)+' · ':''}${new Date(r.at).toLocaleString('pt-BR')}</div><div class="acts"><button class="btn pri sm" data-a="resdraft">Continuar escrevendo</button><button class="btn sm ghost" data-a="dropdraft">Descartar</button></div></div>`}
+function streak(){let n=0,d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.revlog[k])n++;else if(n||k!==hojeISO())break;d.setDate(d.getDate()-1);if(n>999)break}return n}
+
+/* ---------- telas ---------- */
+const NAV=[["hoje","Hoje"],["livros","Livros"],["temas","Temas"],["revisar","Revisar"],["acoes","Ações"]];
+function vTabs(){const r=paraRevisar().length;return `<button data-go="hoje">Hoje</button><button data-go="livros">Livros</button><button data-go="temas">Temas</button><button class="plus" data-a="new" aria-label="Nova anotação">+</button><button data-go="revisar">Revisar${r?`<span class="n">${r}</span>`:''}</button><button data-go="acoes">Ações</button>`}
+function vSide(){const r=paraRevisar().length,a=acoesAbertas().length;
+  return `<div class="brand"><i>F</i><b>A Forja</b></div>
+  ${NAV.map(([k,l])=>`<button class="nav" data-go="${k}" aria-current="${S.view===k}">${l}${k==='revisar'&&r?`<span class="n">${r}</span>`:''}${k==='acoes'&&a?`<span class="n">${a}</span>`:''}</button>`).join('')}
+  <button class="btn pri" data-a="new" style="margin:12px 4px">+ Nova anotação</button>
+  <div class="grp">Seus temas</div>
+  ${S.temas.map(t=>`<button class="nav" data-a="opentema" data-id="${esc(t.id)}" aria-current="${S.view==='tema'&&S.tema===t.id}"><span class="dot" style="background:${t.cor}"></span>${esc(t.nome)}<span class="n">${S.notas.filter(n=>inTema(n,t.id)).length}</span></button>`).join('')}
+  <button class="nav" data-a="newtema">+ Novo tema</button>
+  <div style="margin-top:auto"><button class="nav" data-go="ajustes" aria-current="${S.view==='ajustes'}">Ajustes e backup</button></div>`}
+function vRight(){const con=S.notas.filter(n=>n.tipo==='conceito').length;
+  return `<div class="box"><h4>Sua forja</h4><div class="row" style="justify-content:space-between"><span class="mut">Anotações</span><b>${S.notas.length}</b></div><div class="row" style="justify-content:space-between"><span class="mut">Conceitos</span><b>${con}</b></div><div class="row" style="justify-content:space-between"><span class="mut">Ações em andamento</span><b>${acoesAbertas().length}</b></div><div class="row" style="justify-content:space-between"><span class="mut">Dias seguidos revisando</span><b>${streak()}</b></div></div>
+  ${tecnicas(true)}`}
+function tecnicas(short){return `<details class="how" ${short?'':'open'}><summary>Por que a Forja faz você lembrar</summary><ul style="padding-left:18px;margin:8px 0">
+  <li><b>Recordar sem olhar.</b> Tentar lembrar fixa mais do que reler. É o efeito de testagem (Roediger e Karpicke, 2006).</li>
+  <li><b>Revisar no tempo certo.</b> Revisões espaçadas, cada vez mais longe, vencem estudar tudo de uma vez (Cepeda e colegas, 2006). Dunlosky e colegas (2013) apontaram essas duas técnicas como as de maior utilidade.</li>
+  <li><b>Explicar com suas palavras.</b> Se você não consegue explicar simples, ainda não entendeu. É a ideia por trás da técnica Feynman.</li>
+  <li><b>Ligar ao que já sabe.</b> Exemplo e conexão dão ganchos para a memória (elaboração).</li>
+  <li><b>Perguntar antes de ler.</b> Examinar, perguntar, ler, recitar e revisar: o método SQ3R (Robinson, 1946).</li>
+  <li><b>Transformar em ação.</b> Plano com quando e onde aumenta a chance de fazer (intenções de implementação, Gollwitzer).</li></ul></details>`}
+function vHoje(){
+  const r=paraRevisar().length,lendo=S.livros.filter(b=>b.status==='lendo'),ac=acoesAbertas(),rec=S.notas.slice().sort((a,b)=>b.at-a.at).slice(0,4);
+  return `${draftBanner()}<section class="hero"><h2>${r?'Hoje: '+r+' ideia'+(r===1?'':'s')+' para lembrar.':'Leia, anote com suas palavras, revise e aplique.'}</h2><p>${r?'Responda sem olhar antes de virar o cartão. É isso que faz o conhecimento ficar.':'Cada anotação volta para revisão no tempo certo, e cada ação fica aqui até virar prática.'}</p>
+  <div class="kpis"><button class="kpi" data-go="revisar"><b>${r}</b><span>para revisar</span></button><button class="kpi" data-go="acoes"><b>${ac.length}</b><span>ações abertas</span></button><button class="kpi" data-go="revisar"><b>${streak()}</b><span>dias seguidos</span></button></div>
+  <div class="row" style="margin-top:6px">${r?'<button class="btn pri" data-go="revisar">Revisar agora</button>':''}<button class="btn" data-a="new">+ Nova anotação</button></div></section>
+  ${S.sess?`<div class="card" style="border-left-color:var(--moss)"><b>Sessão de leitura aberta</b><p>${esc((livro(S.sess.livro)||{}).t||'')} · desde ${new Date(S.sess.ini).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</p><button class="btn pri sm" data-a="ler" data-id="${esc(S.sess.livro)}">Voltar para a leitura</button></div>`:''}
+  <div class="sec"><h3>Lendo agora</h3><button class="link" data-go="livros">Biblioteca</button></div>
+  ${lendo.length?`<div class="grid">${lendo.map(bookCard).join('')}</div>`:'<div class="empty">Abra um livro na Biblioteca e marque "Lendo". Ele aparece aqui com o progresso.</div>'}
+  <div class="sec"><h3>Ações em andamento</h3><button class="link" data-go="acoes">Ver todas</button></div>
+  ${ac.length?ac.slice(0,3).map(n=>noteCard(n)).join(''):'<div class="empty">Quando uma leitura pedir algo prático, anote como "Ação". Ela fica aqui até virar prática.</div>'}
+  <div class="sec"><h3>Últimas anotações</h3></div>
+  ${rec.length?rec.map(n=>noteCard(n)).join(''):'<div class="empty">Toque em "+" para a primeira anotação.</div>'}`}
+function vLivros(){
+  const f=S.bf,q=S.q.toLowerCase();
+  let L=S.livros.filter(b=>f==='todos'||b.status===f||(f==='notas'&&notasLivro(b.id).length));
+  if(q)L=L.filter(b=>(b.t+' '+(b.a||'')+' '+(b.e||'')).toLowerCase().includes(q));
+  L.sort((a,b)=>(b.status==='lendo')-(a.status==='lendo')||notasLivro(b.id).length-notasLivro(a.id).length||a.t.localeCompare(b.t,'pt'));
+  const fl=[["todos","Todos"],["lendo","Lendo"],["quero","Quero ler"],["lido","Lidos"],["notas","Com notas"]];
+  return `<div class="sec" style="margin-top:0"><h3>Biblioteca · ${S.livros.length} livros</h3><button class="link" data-a="addbook">+ Livro</button></div>
+  <div class="chips" style="margin-bottom:14px">${fl.map(([k,l])=>`<button class="chip" data-a="bf" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  <div id="newbook"></div>
+  ${L.length?`<div class="grid">${L.map(bookCard).join('')}</div>`:'<div class="empty">Nenhum livro aqui.</div>'}`}
+function vLivro(){
+  const b=livro(S.book);if(!b){S.view='livros';return vLivros()}
+  const N=notasLivro(b.id).sort((x,y)=>(parseInt(x.pag)||1e9)-(parseInt(y.pag)||1e9)||x.at-y.at),ses=S.sessoes.filter(s=>s.livro===b.id),min=ses.reduce((a,s)=>a+(s.min||0),0);
+  return `<button class="link" data-go="livros">← Biblioteca</button>
+  <div class="card" style="border-left-color:${hcol(b.e)}"><h3 style="font-family:Georgia,serif;font-size:24px">${esc(b.t)}</h3><div class="mut">${esc(b.a||'')}${b.e?' · '+esc(b.e):''}${b.s?' · selo '+esc(b.s):''}</div>${b.u?`<p>${esc(b.u)}</p>`:''}
+  <div style="margin-top:8px"><label for="bst">Situação</label><select class="f" id="bst" data-b="status"><option value="quero" ${b.status==='quero'?'selected':''}>Quero ler</option><option value="lendo" ${b.status==='lendo'?'selected':''}>Lendo</option><option value="lido" ${b.status==='lido'?'selected':''}>Lido</option></select></div>
+  <div class="row"><div style="flex:1"><label for="bpg">Estou na página</label><input class="f" id="bpg" data-b="pag" inputmode="numeric" value="${esc(b.pag)}"></div><div style="flex:1"><label for="btt">Total de páginas</label><input class="f" id="btt" data-b="total" inputmode="numeric" value="${esc(b.total)}"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="ler" data-id="${esc(b.id)}">Modo leitura</button><button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar</button><button class="btn ghost" data-a="dlbook">Baixar .md</button></div>
+  <div class="mut" style="margin-top:8px">${ses.length?ses.length+' sessões · '+min+' min de leitura':'Nenhuma sessão de leitura ainda.'}</div></div>
+  ${(b.perguntas||[]).length?`<div class="sec"><h3>Perguntas que este livro deve responder</h3></div>${b.perguntas.map(p=>`<div class="card" style="border-left-color:var(--line)"><b>${esc(p.q)}</b>${p.r?`<p>${esc(p.r)}</p>`:'<div class="mut">Ainda sem resposta.</div>'}</div>`).join('')}`:''}
+  <div class="sec"><h3>Anotações · ${N.length}</h3></div>
+  ${N.length?N.map(n=>noteCard(n)).join(''):'<div class="empty">Use o Modo leitura ou "+ Anotar" para registrar o que aprender.</div>'}`}
+function vLer(){
+  const b=livro(S.book);if(!b)return vLivros();const s=S.sess&&S.sess.livro===b.id?S.sess:null;
+  return `<button class="link" data-a="open" data-id="${esc(b.id)}">← ${esc(b.t)}</button>
+  <h2 style="font-family:Georgia,serif;margin:6px 0 4px">Modo leitura</h2><div class="mut">Ler com propósito, anotar com suas palavras e recordar sem olhar.</div>
+  <div class="card" style="border-left-color:var(--gold);margin-top:14px"><div class="step"><i>1</i><div style="flex:1"><h4>Antes de ler · 2 minutos</h4>
+  <div class="mut">Folheie títulos, subtítulos e o resumo do capítulo. Depois escreva o que quer descobrir.</div>
+  <label for="lobj">Para que estou lendo isto?</label><input class="f" id="lobj" data-b="obj" value="${esc(b.obj||'')}" placeholder="Ex.: aprender a responder objeção de preço">
+  <label for="lq">Uma pergunta que este trecho deve responder</label><div class="row"><input class="f" id="lq" style="flex:1" placeholder="Ex.: como o autor faz o cliente concluir sozinho?"><button class="btn" data-a="addq">Adicionar</button></div>
+  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<div class="mut" style="margin-top:6px">• ${esc(p.q)}</div>`).join('')}</div></div></div>
+  <div class="card" style="border-left-color:var(--moss)"><div class="step"><i>2</i><div style="flex:1"><h4>Lendo</h4>
+  ${s?`<div class="mut">Sessão aberta às ${new Date(s.ini).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, a partir da página ${esc(s.pi||'?')}.</div>`:`<label for="lpi">Começando na página</label><div class="row"><input class="f" id="lpi" inputmode="numeric" style="flex:0 1 120px" value="${esc(b.pag||'')}"><button class="btn pri" data-a="sessini">Começar sessão</button></div>`}
+  <div class="tip"><b>Ao anotar:</b> feche o livro e escreva com suas palavras. Se for um termo novo, use "Conceito" e explique como se fosse para um amigo de 12 anos.</div>
+  <button class="btn" data-a="new" data-book="${esc(b.id)}">+ Anotar agora</button></div></div></div>
+  <div class="card" style="border-left-color:var(--rust)"><div class="step"><i>3</i><div style="flex:1"><h4>Depois de ler · recordar sem olhar</h4>
+  <div class="mut">Feche o livro. Escreva tudo o que lembra. O que faltar mostra o que reler.</div>
+  <label for="lrec">O que eu lembro</label><textarea class="f big" id="lrec" placeholder="As ideias principais, com suas palavras…"></textarea>
+  <label for="lpf">Parei na página</label><input class="f" id="lpf" inputmode="numeric" style="max-width:140px" value="${esc(b.pag||'')}">
+  ${(b.perguntas||[]).filter(p=>!p.r).map(p=>`<label for="pq-${p.id}">${esc(p.q)}</label><textarea class="f" id="pq-${p.id}" data-q="${p.id}" placeholder="Responda com suas palavras"></textarea>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="sessfim">Salvar e encerrar</button></div></div></div></div>`}
+function capturaSel(){return S.livros.slice().sort((a,b)=>(b.status==='lendo')-(a.status==='lendo')||a.t.localeCompare(b.t,'pt'))}
+function vNovo(){
+  const c=S.cap,d=c.d,t=d.tipo;
+  const F=(f,l,ph,ta,big)=>`<label for="cf-${f}">${l}</label>${ta?`<textarea class="f${big?' big':''}" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}">${esc(d[f]||'')}</textarea>`:`<input class="f" id="cf-${f}" data-f="${f}" placeholder="${esc(ph||'')}" value="${esc(d[f]||'')}">`}`;
+  let campos='';
+  if(t==='conceito')campos=F('termo','Termo ou conceito','Ex.: Inoculação')+F('simples','Explique como se fosse para um amigo de 12 anos','Sem copiar o livro. Se travar, é sinal de reler.',1,1)+F('exemplo','Um exemplo real','Onde isso aparece na prática?',1)+F('liga','Com o que isso se liga?','Outro conceito, livro ou experiência sua',1);
+  else if(t==='acao')campos=F('texto','O que vou fazer','Ex.: abrir a próxima conversa de venda com a pré-objeção de preço',1)+F('quando','Quando e onde','Ex.: na conversa de quinta, depois da pergunta de situação')+`<label for="cf-status">Situação</label><select class="f" id="cf-status" data-f="status">${ST.map(s=>`<option value="${s[0]}" ${(d.status||'fazer')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select>`+F('resultado','Resultado','O que aconteceu quando testou?',1);
+  else if(t==='citacao')campos=F('texto','A frase (curta, uma só)','',1)+F('coment','Por que isso importa para você','',1);
+  else if(t==='duvida')campos=F('texto','O que não ficou claro','Escreva a dúvida como pergunta',1);
+  else campos=F('texto',t==='dado'?'O dado ou estudo':'A ideia, com suas palavras',t==='dado'?'Número, fonte e o que ele prova':'O que aprendeu e como usar',1,1);
+  const temas=S.temas.map(tm=>{const on=d.dest.some(x=>x===tm.id||x.startsWith(tm.id+'|'));
+    return `<div style="margin-top:8px"><button type="button" class="chip" data-a="dtema" data-v="${esc(tm.id)}" aria-pressed="${on}"><span class="dot" style="background:${tm.cor};display:inline-block;margin-right:6px"></span>${esc(tm.nome)}</button>
+    ${on?tm.grupos.map(g=>`<div class="mut" style="margin:8px 0 4px">${esc(g.nome)}</div><div class="chips">${g.itens.map(it=>`<button type="button" class="chip" data-a="ditem" data-v="${esc(tm.id+'|'+it)}" aria-pressed="${d.dest.includes(tm.id+'|'+it)}">${esc(it)}</button>`).join('')}</div>`).join(''):''}</div>`}).join('');
+  return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${c.edit?'Editar anotação':'Nova anotação'}</h3><button class="btn ghost sm" data-a="closecap">Cancelar</button></div>
+  <label for="cf-livro">Livro</label><select class="f" id="cf-livro" data-f="livro"><option value="">Escolha o livro…</option>${capturaSel().map(b=>`<option value="${esc(b.id)}" ${b.id===d.livro?'selected':''}>${b.status==='lendo'?'● ':''}${esc(b.t)}</option>`).join('')}</select>
+  <label>Tipo</label><div class="chips">${TIPOS.filter(x=>x[0]!=='recorda'||t==='recorda').map(([k,l])=>`<button type="button" class="chip" data-a="ctipo" data-v="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+  ${campos}
+  <label for="cf-pag">Página</label><input class="f" id="cf-pag" data-f="pag" inputmode="numeric" style="max-width:140px" value="${esc(d.pag||'')}">
+  ${t!=='acao'?`<label class="row" style="gap:10px;margin-top:16px"><input type="checkbox" data-f="revisar" ${d.revisar?'checked':''} style="width:22px;height:22px;accent-color:var(--gold)"> Trazer para revisão</label>
+  ${d.revisar?F('pergunta','Pergunta para você responder na revisão <small>(opcional)</small>',t==='conceito'?'Ex.: Por que avisar a objeção antes funciona?':'Ex.: Qual é o passo que o autor recomenda para…?'):''}`:''}
+  <label>Para onde vai <small>(pode marcar vários temas)</small></label>${temas}
+  <label for="cf-tags">Palavras-chave <small>(separe por vírgula)</small></label><input class="f" id="cf-tags" data-f="tags" placeholder="preço, confiança" value="${esc(d.tags||'')}">
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri" data-a="savecap">Salvar anotação</button></div></div>`}
+function revFront(n){const b=livro(n.livro);
+  if(n.pergunta)return n.pergunta;
+  if(n.tipo==='conceito')return `O que é “${n.termo||'este conceito'}”? Explique com suas palavras e dê um exemplo.`;
+  if(n.tipo==='recorda')return `O que você lembra da sua leitura de “${b?b.t:'?'}”${n.pag?' até a página '+n.pag:''}?`;
+  if(n.tipo==='citacao')return `Que frase de “${b?b.t:'?'}” você guardou${(n.tags||[]).length?' sobre '+n.tags.join(', '):''}? Por que ela importa?`;
+  const it=S.temas.flatMap(t=>itensDe(n,t.id));
+  return `Que ${n.tipo==='dado'?'dado':'ideia'} de “${b?b.t:'?'}”${n.pag?' (p. '+n.pag+')':''} você anotou${it.length?' para '+it.join(', '):''}${(n.tags||[]).length?' sobre '+n.tags.join(', '):''}?`}
+function prox(n,g){const r=n.rev||novoRev();let int=r.int||0,ease=r.ease||2.5,k=r.n||0;
+  if(g===0){int=1;ease=Math.max(1.3,ease-.2);k=0}
+  else if(g===1){int=Math.max(1,Math.round((int||1)*1.2));ease=Math.max(1.3,ease-.15)}
+  else if(g===2){int=k===0?1:k===1?3:Math.round(int*ease);k++}
+  else{int=k===0?3:Math.round(Math.max(int,1)*ease*1.3);ease+=.15;k++}
+  return{int,ease,n:k}}
+const dtxt=d=>d<=1?'amanhã':d<30?d+' dias':d<365?Math.round(d/30)+' meses':'1 ano+';
+function vRevisar(){
+  const R=S.rev;
+  if(!R||R.i>=R.ids.length){const q=paraRevisar().length,fut=S.notas.filter(n=>n.rev).sort((a,b)=>a.rev.due-b.rev.due)[0];
+    return `<h2 style="font-family:Georgia,serif">Revisar</h2>
+    ${R&&R.ids.length?`<div class="card" style="border-left-color:var(--moss)"><b>Feito! ${R.done} revisões hoje.</b><p class="mut">Seu cérebro guardou melhor o que você puxou da memória agora.</p></div>`:''}
+    ${q?`<div class="hero"><h2>${q} para revisar hoje</h2><p>Leia a pergunta, tente responder sem olhar e só depois vire o cartão.</p><div class="row"><button class="btn pri" data-a="revini">Começar</button></div></div>`:`<div class="empty">Nada para revisar agora.${fut?' Próxima revisão: '+new Date(fut.rev.due).toLocaleDateString('pt-BR')+'.':' Marque "Trazer para revisão" nas anotações.'}</div>`}
+    ${tecnicas(false)}`}
+  const n=S.notas.find(x=>x.id===R.ids[R.i]);if(!n){R.i++;return vRevisar()}
+  const b=livro(n.livro);
+  return `<div class="row" style="justify-content:space-between"><span class="mut">${R.i+1} de ${R.ids.length}</span><button class="link" data-a="revsair">Parar</button></div>
+  <div class="bar" style="margin:8px 0 14px"><i style="width:${R.i/R.ids.length*100}%"></i></div>
+  <div class="flash"><span class="tg l">${tipoN(n.tipo)}</span>${destTags(n)}<div class="q">${esc(revFront(n))}</div>
+  ${R.show?`<div class="card" style="border-left-color:var(--gold);background:var(--panel)">${noteCard(n,false).replace(/^<div class="card"[^>]*>/,'').replace(/<\/div>$/,'')}</div>
+   <div class="mut">Como foi lembrar?</div>
+   <div class="grade">${[["Errei",0],["Difícil",1],["Lembrei",2],["Fácil",3]].map(([l,g])=>`<button class="g${g}" data-a="nota" data-g="${g}">${l}<small>${dtxt(prox(n,g).int)}</small></button>`).join('')}</div>`
+  :`<label for="rtry">Sua resposta <small>(escrever ajuda a lembrar; é opcional)</small></label><textarea class="f" id="rtry" placeholder="Responda sem olhar…"></textarea>
+   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="revshow">Ver a resposta</button></div>`}
+  <div class="mut" style="margin-top:10px">${b?esc(b.t):''}${n.pag?' · p. '+esc(n.pag):''}</div></div>`}
+function vAcoes(){
+  const A=S.notas.filter(n=>n.tipo==='acao');
+  return `<h2 style="font-family:Georgia,serif">Do livro para a vida</h2><div class="mut" style="margin-bottom:12px">Conhecimento só vira resultado quando é testado. Mova cada ação até ela virar prática.</div>
+  ${A.length?`<div class="cols">${ST.map(([k,l])=>{const L=A.filter(n=>(n.status||'fazer')===k);return `<div class="col"><h4>${l}<span class="mut">${L.length}</span></h4>${L.map(n=>noteCard(n)).join('')||'<div class="mut">Vazio.</div>'}</div>`}).join('')}</div>`
+  :`<div class="empty">Nenhuma ação ainda. Na anotação, escolha o tipo "Ação" e escreva o que vai fazer, quando e onde.</div>`}`}
+function vTemas(){
+  return `<div class="sec" style="margin-top:0"><h3>Temas</h3><button class="link" data-a="newtema">+ Novo tema</button></div>
+  <div class="mut" style="margin-bottom:12px">Um tema junta anotações de vários livros para um objetivo: um curso, um livro que você vai escrever, um estudo ou uma área da vida.</div>
+  <div id="newtema"></div>
+  ${S.temas.map(t=>{const n=S.notas.filter(x=>inTema(x,t.id)).length;return `<button class="card" style="border-left-color:${t.cor};width:100%;text-align:left;cursor:pointer;display:block;color:inherit;border-top:0;border-right:0;border-bottom:0" data-a="opentema" data-id="${esc(t.id)}"><h4>${esc(t.nome)}</h4><div class="mut">${esc((MODELOS[t.modelo]||{}).nome||'')} · ${n} anotações · ${S.ideias.filter(i=>i.tema===t.id).length} criações</div></button>`}).join('')}`}
+function formNovoTema(){return `<div class="card" style="border-left-color:var(--gold)"><label for="tn">Nome do tema</label><input class="f" id="tn" placeholder="Ex.: Inglês, Finanças, Liderança, Meu livro">
+  <label for="tm">Modelo</label><select class="f" id="tm">${Object.entries(MODELOS).map(([k,m])=>`<option value="${k}">${m.nome}</option>`).join('')}</select>
+  <div class="mut" style="margin-top:6px">Depois você muda as gavetas como quiser.</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="savetema">Criar tema</button><button class="btn ghost" data-a="canceltema">Cancelar</button></div></div>`}
+function vTema(){
+  const t=tema(S.tema);if(!t){S.view='temas';return vTemas()}
+  const N=S.notas.filter(n=>inTema(n,t.id)),sel=S.item?N.filter(n=>itensDe(n,t.id).includes(S.item)):N;
+  const gr=t.grupos.map(g=>{const cnt=g.itens.map(it=>[it,N.filter(n=>itensDe(n,t.id).includes(it)).length]),max=Math.max(1,...cnt.map(x=>x[1])),med=cnt.reduce((a,x)=>a+x[1],0)/Math.max(1,cnt.length);
+    return `<div class="box" style="margin-bottom:10px"><h4>${esc(g.nome)}</h4>${cnt.map(([it,c])=>`<button class="gap ${N.length>=5&&c<med/2?'low':''}" data-a="item" data-v="${esc(it)}" aria-pressed="${S.item===it}"><span>${esc(it)}</span><span class="bar"><i style="width:${c/max*100}%;background:${hcol(it)}"></i></span><span class="mut">${c}</span></button>`).join('')||'<div class="mut">Sem gavetas.</div>'}</div>`}).join('');
+  const I=S.ideias.filter(i=>i.tema===t.id).sort((a,b)=>b.at-a.at);
+  return `<button class="link" data-go="temas">← Temas</button>
+  <div class="card" style="border-left-color:${t.cor}"><h3 style="font-family:Georgia,serif;font-size:24px">${esc(t.nome)}</h3><div class="mut">${N.length} anotações de ${new Set(N.map(n=>n.livro)).size} livros</div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="build">Criar a partir das anotações</button><button class="btn" data-a="edittema">Editar gavetas</button><button class="btn ghost" data-a="ctx">Copiar contexto para IA</button></div></div>
+  <div id="edittema"></div>
+  ${S.build&&S.build.tema===t.id?vBuild(t):''}
+  <div class="sec"><h3>Mapa do tema</h3><span class="mut">Toque para filtrar</span></div>${gr}
+  <div class="sec"><h3>${S.item?esc(S.item):'Todas as anotações'} · ${sel.length}</h3>${S.item?'<button class="link" data-a="item" data-v="">Ver todas</button>':''}</div>
+  ${sel.length?sel.sort((a,b)=>b.at-a.at).map(n=>noteCard(n)).join(''):'<div class="empty">Nada aqui ainda. Ao anotar, marque este tema e a gaveta.</div>'}
+  <div class="sec"><h3>Criações · ${I.length}</h3></div>
+  ${I.map(x=>`<details class="card"><summary style="cursor:pointer"><b>${esc(x.titulo)}</b> <span class="tg l">${esc((FORMATOS[x.fmt]||[''])[0])}</span></summary><div class="out" style="margin-top:10px">${esc(x.texto)}</div><div class="acts"><button class="btn sm" data-a="copyidea" data-id="${x.id}">Copiar</button><button class="btn sm" data-a="dlidea" data-id="${x.id}">Baixar .md</button><button class="btn sm ghost" data-a="delidea" data-id="${x.id}">Apagar</button></div></details>`).join('')||'<div class="mut">Nenhuma ainda.</div>'}`}
+function editTemaForm(t){return `<div class="card" style="border-left-color:var(--gold)"><label for="etn">Nome</label><input class="f" id="etn" value="${esc(t.nome)}">
+  ${t.grupos.map((g,i)=>`<label for="eg${i}">Grupo ${i+1}</label><input class="f" id="eg${i}" value="${esc(g.nome)}"><label for="ei${i}">Gavetas <small>(uma por linha)</small></label><textarea class="f" id="ei${i}">${esc(g.itens.join('\n'))}</textarea>`).join('')}
+  <label for="egn">Novo grupo <small>(opcional)</small></label><input class="f" id="egn" placeholder="Ex.: Níveis"><textarea class="f" id="ein" placeholder="Gavetas do novo grupo, uma por linha" style="margin-top:6px"></textarea>
+  <label for="edesc">Sobre o tema <small>(ajuda a IA a entender)</small></label><textarea class="f" id="edesc">${esc(t.desc||'')}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveedtema">Salvar</button><button class="btn ghost" data-a="canceled">Cancelar</button>${t.id!==SC?'<button class="btn ghost" data-a="deltema">Apagar tema</button>':''}</div></div>`}
+function vBuild(t){const B=S.build,N=S.notas.filter(n=>inTema(n,t.id)&&(!B.filtro||itensDe(n,t.id).includes(B.filtro)));
+  return `<div class="card" style="border-left-color:var(--gold)"><div class="row" style="justify-content:space-between"><h4>Criar a partir das anotações</h4><button class="btn ghost sm" data-a="closeb">Fechar</button></div>
+  <label>1. Escolha até 15 anotações</label><div class="chips" style="margin-bottom:8px"><button class="chip" data-a="bfil" data-v="" aria-pressed="${!B.filtro}">Todas</button>${t.grupos.flatMap(g=>g.itens).map(it=>`<button class="chip" data-a="bfil" data-v="${esc(it)}" aria-pressed="${B.filtro===it}">${esc(it)}</button>`).join('')}</div>
+  <div style="max-height:320px;overflow:auto">${N.map(n=>{const b=livro(n.livro);return `<label class="pick" style="font-weight:400;margin:0 0 6px"><input type="checkbox" data-a="bpick" value="${n.id}" ${B.sel.includes(n.id)?'checked':''}><span><b>${esc(n.termo||'')}</b>${n.termo?' · ':''}${esc((n.simples||n.texto||'').slice(0,140))}<br><span class="mut">${b?esc(b.t):''}</span></span></label>`}).join('')||'<div class="mut">Sem anotações nesta gaveta.</div>'}</div>
+  <div class="mut">${B.sel.length} escolhidas</div>
+  <label>2. Formato</label><div class="chips">${(t.formatos||[]).map(k=>`<button class="chip" data-a="bfmt" data-v="${k}" aria-pressed="${B.fmt===k}" title="${esc(FORMATOS[k][1])}">${esc(FORMATOS[k][0])}</button>`).join('')}</div>
+  <label for="bfoco">Foco ou público <small>(opcional)</small></label><input class="f" id="bfoco" value="${esc(B.foco||'')}">
+  <label>3. Escreva você mesmo ou peça para uma IA</label><div class="row"><button class="btn" data-a="prompt" ${B.sel.length?'':'disabled'}>Copiar pedido para uma IA</button>${aiOn()?`<button class="btn pri" data-a="gen" ${B.sel.length&&!B.busy?'':'disabled'}>${B.busy?'Gerando…':'Gerar com IA'}</button>`:''}</div>
+  ${B.err?`<div class="tip">${esc(B.err)}</div>`:''}
+  <label for="bout">Resultado</label><textarea class="f big" id="bout" placeholder="Escreva aqui ou cole a resposta da IA">${esc(B.out||'')}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="keep">Salvar criação</button></div></div>`}
+function vBusca(){const q=S.q.toLowerCase().trim();
+  const N=S.notas.filter(n=>[n.texto,n.termo,n.simples,n.exemplo,n.liga,n.coment,n.quando,n.resultado,(n.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  const L=S.livros.filter(b=>(b.t+' '+(b.a||'')).toLowerCase().includes(q));
+  return `<div class="sec" style="margin-top:0"><h3>Busca: “${esc(S.q)}”</h3><button class="link" data-a="clearq">Limpar</button></div>
+  ${L.length?`<div class="grid" style="margin-bottom:14px">${L.slice(0,8).map(bookCard).join('')}</div>`:''}
+  ${N.length?N.map(n=>noteCard(n)).join(''):'<div class="empty">Nenhuma anotação com esse termo.</div>'}`}
+
+/* ---------- render ---------- */
+function render(){
+  $('tabs').innerHTML=vTabs();$('side').innerHTML=vSide();$('right').innerHTML=vRight();
+  const V={hoje:vHoje,livros:vLivros,livro:vLivro,ler:vLer,novo:vNovo,revisar:vRevisar,acoes:vAcoes,temas:vTemas,tema:vTema,ajustes:vAjustes,busca:vBusca};
+  $('main').innerHTML=`<div class="top"><input id="q" type="search" placeholder="Buscar em livros e anotações" value="${esc(S.q)}" aria-label="Buscar">${syncChip()}<button class="btn" data-go="ajustes">Ajustes</button></div>`+(V[S.view]||vHoje)();
+  const cur={livro:'livros',ler:'livros',tema:'temas',busca:''}[S.view]??S.view;
+  document.querySelectorAll('#tabs [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===cur));
+}
+function busy(){const a=document.activeElement;return a&&$('main').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q'}
+function soft(){if(busy()){S.pending=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!busy()){S.pending=false;render()}},200));
+function go(v){S.cap=null;S.view=v;if(v!=='tema')S.build=null;render();window.scrollTo(0,0)}
+
+/* ---------- captura ---------- */
+function blank(livroId){const last=localStorage.getItem('forja_last')||'';return{livro:livroId||S.book||last,tipo:'ideia',texto:'',termo:'',simples:'',exemplo:'',liga:'',quando:'',status:'fazer',resultado:'',coment:'',pag:livroId&&livro(livroId)?livro(livroId).pag||'':'',pergunta:'',revisar:true,dest:S.view==='tema'&&S.tema?[S.tema]:[],tags:''}}
+function openCap(livroId,editId){
+  const o=editId?S.notas.find(n=>n.id===editId):null;
+  S.cap={edit:o?o.id:null,back:S.view,d:o?Object.assign(blank(),o,{dest:[...(o.dest||[])],tags:(o.tags||[]).join(', '),revisar:!!o.rev}):blank(livroId)};
+  S.view='novo';render();window.scrollTo(0,0);
+}
+function saveDraft(){if(!S.cap)return;S.draft={at:Date.now(),edit:S.cap.edit,d:Object.assign({},S.cap.d,{dest:[...S.cap.d.dest]})};try{localStorage.setItem('forja_draft',JSON.stringify(S.draft))}catch(e){}markDirty(15000)}
+function clearDraft(){S.draft={at:Date.now(),d:null};try{localStorage.setItem('forja_draft',JSON.stringify(S.draft))}catch(e){}}
+function closeCap(){const b=S.cap?S.cap.back:'hoje';S.cap=null;S.view=b==='novo'?'hoje':b;render()}
+function saveCap(){
+  const d=S.cap.d,t=d.tipo;
+  if(!d.livro){toast('Escolha o livro.');return}
+  if(t==='conceito'?!(d.termo.trim()&&d.simples.trim()):!d.texto.trim()){toast(t==='conceito'?'Escreva o termo e a explicação simples.':'Escreva a anotação.');return}
+  const o=S.cap.edit?S.notas.find(n=>n.id===S.cap.edit):null;
+  const keep=['texto','termo','simples','exemplo','liga','quando','resultado','coment','pergunta'];
+  const n={id:o?o.id:uid(),livro:d.livro,tipo:t,pag:String(d.pag||'').trim(),dest:[...new Set(d.dest)],tags:String(d.tags||'').split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),destaque:o?o.destaque:false,at:o?o.at:Date.now(),up:Date.now()};
+  for(const k of keep)if(String(d[k]||'').trim())n[k]=String(d[k]).trim();
+  if(t==='acao'){n.status=d.status||'fazer';n.rev=null}else n.rev=d.revisar?(o&&o.rev?o.rev:novoRev()):null;
+  S.notas=o?S.notas.map(x=>x.id===n.id?n:x):[...S.notas,n];
+  try{localStorage.setItem('forja_last',d.livro)}catch(e){}
+  const b=livro(d.livro);if(b&&b.status==='quero'){touch(b).status='lendo'}
+  clearDraft();closeCap();toast(n.rev&&!o?'Salvo. Volta para revisão amanhã.':'Anotação salva.');commit();
+}
+
+/* ---------- eventos ---------- */
+function onInput(e){const t=e.target;
+  if(t.id==='q'){S.q=t.value;S.view=S.q.trim()?'busca':(S.view==='busca'?'hoje':S.view);const p=t.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(p,p)}catch(x){}return}
+  if(S.cap&&t.dataset.f){const f=t.dataset.f;S.cap.d[f]=t.type==='checkbox'?t.checked:t.value;saveDraft();if(f==='revisar'||f==='livro')render();return}
+  if(S.build&&t.id==='bfoco')S.build.foco=t.value;
+  if(S.build&&t.id==='bout')S.build.out=t.value;
+}
+function onChange(e){const t=e.target;
+  if(t.id==='rest'&&t.files[0]){restoreFile(t.files[0]);t.value='';return}
+  if(t.id==='gauto'){D.auto=t.checked;saveD();toast(D.auto?'Backup automático ligado.':'Backup automático desligado.');if(D.auto&&DIRTY)schedule(1000);return}
+  if(t.dataset.b&&S.book){const b=livro(S.book);if(b){touch(b)[t.dataset.b]=t.value.trim();if(t.dataset.b==='status'&&t.value==='lido'&&b.total)b.pag=b.total;commit();if(t.dataset.b==='status')render()}return}
+  if(t.dataset.a==='bpick'&&S.build){const B=S.build,v=t.value;if(t.checked&&B.sel.length>=15){t.checked=false;toast('Máximo de 15 anotações.');return}B.sel=t.checked?[...B.sel,v]:B.sel.filter(x=>x!==v);render();return}
+}
+function onClick(e){
+  const g=e.target.closest('[data-go]');if(g){if(S.view==='revisar'&&g.dataset.go!=='revisar')S.rev=null;go(g.dataset.go);return}
+  const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;
+  const a=t.dataset.a,id=t.dataset.id,v=t.dataset.v,d=S.cap&&S.cap.d;
+  switch(a){
+  case'new':openCap(t.dataset.book||(S.view==='livro'||S.view==='ler'?S.book:''));break;
+  case'open':S.view='livro';S.book=id;render();window.scrollTo(0,0);break;
+  case'bf':S.bf=v;render();break;
+  case'edit':openCap(null,id);break;
+  case'delnota':if(t.dataset.sure){S.notas=S.notas.filter(n=>n.id!==id);S.dels[id]=Date.now();commit();render()}else{t.dataset.sure=1;t.textContent='Confirmar'}break;
+  case'stnext':{const n=S.notas.find(x=>x.id===id);if(n){n.status=n.status==='testando'?'feito':'testando';touch(n);commit();render();toast(n.status==='feito'?'Virou prática. Parabéns!':'Bom teste! Registre o resultado em Editar.')}break}
+  case'ctipo':if(d){d.tipo=v;if(v==='acao')d.revisar=false;else if(v==='conceito')d.revisar=true;saveDraft();render()}break;
+  case'dtema':if(d){const on=d.dest.some(x=>x===v||x.startsWith(v+'|'));d.dest=on?d.dest.filter(x=>x!==v&&!x.startsWith(v+'|')):[...d.dest,v];saveDraft();render()}break;
+  case'ditem':if(d){const tid=v.split('|')[0];d.dest=d.dest.includes(v)?d.dest.filter(x=>x!==v):[...d.dest,v];if(!d.dest.includes(tid))d.dest.push(tid);t.setAttribute('aria-pressed',d.dest.includes(v));saveDraft()}break;
+  case'savecap':saveCap();break;
+  case'closecap':clearDraft();markDirty(15000);closeCap();break;
+  case'resdraft':{const r=S.draft;S.cap={edit:r.edit&&S.notas.some(n=>n.id===r.edit)?r.edit:null,back:'hoje',d:Object.assign(blank(),r.d,{dest:[...(r.d.dest||[])]})};S.view='novo';render();window.scrollTo(0,0);break}
+  case'dropdraft':clearDraft();markDirty(15000);render();break;
+  case'addbook':$('newbook').innerHTML=`<div class="card" style="border-left-color:var(--gold)"><label for="nt">Título</label><input class="f" id="nt"><label for="na">Autor</label><input class="f" id="na"><label for="ne">Assunto</label><input class="f" id="ne" list="assuntos" placeholder="Ex.: Inglês, Liderança, 4. Tecer"><datalist id="assuntos">${[...new Set(S.livros.map(b=>b.e).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label for="ntot">Número de páginas <small>(opcional)</small></label><input class="f" id="ntot" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="savebook">Cadastrar</button></div></div>`;$('nt').focus();break;
+  case'savebook':{const tt=$('nt').value.trim();if(!tt){toast('Informe o título.');return}const b={id:'c'+uid(),t:tt,a:$('na').value.trim(),e:$('ne').value.trim(),s:'',u:'',status:'quero',pag:'',total:$('ntot').value.trim(),perguntas:[],obj:'',at:Date.now(),up:Date.now()};S.livros=[...S.livros,b];S.book=b.id;S.view='livro';commit();render();break}
+  case'dlbook':{const b=livro(S.book);download(fname(b.t)+'.md',mdLivro(b));break}
+  case'ler':S.book=id;S.view='ler';render();window.scrollTo(0,0);break;
+  case'addq':{const b=livro(S.book),q=$('lq').value.trim();if(!q){toast('Escreva a pergunta.');return}const o=$('lobj').value.trim();touch(b);b.obj=o;b.perguntas=[...(b.perguntas||[]),{id:uid(),q,r:''}];commit();render();break}
+  case'sessini':{const b=livro(S.book);S.sess={livro:b.id,ini:Date.now(),pi:$('lpi').value.trim()};localStorage.setItem('forja_sess',JSON.stringify(S.sess));if(b.status!=='lendo'){touch(b).status='lendo';commit()}render();toast('Boa leitura. Anote com suas palavras.');break}
+  case'sessfim':{const b=livro(S.book),rec=$('lrec').value.trim(),pf=$('lpf').value.trim();
+    document.querySelectorAll('[data-q]').forEach(x=>{const p=(b.perguntas||[]).find(p=>p.id===x.dataset.q);if(p&&x.value.trim())p.r=x.value.trim()});
+    if(pf)b.pag=pf;touch(b);
+    if(rec)S.notas.push({id:uid(),livro:b.id,tipo:'recorda',texto:rec,pag:pf,tags:[],dest:[],rev:novoRev(),at:Date.now(),up:Date.now()});
+    const s=S.sess&&S.sess.livro===b.id?S.sess:null;
+    if(s)S.sessoes.push({id:uid(),livro:b.id,ini:s.pi||'',fim:pf,min:Math.max(1,Math.round((Date.now()-s.ini)/6e4)),at:Date.now(),up:Date.now()});
+    S.sess=null;localStorage.removeItem('forja_sess');commit();S.view='livro';render();window.scrollTo(0,0);toast(rec?'Sessão salva. A recordação volta para revisão amanhã.':'Sessão salva.');break}
+  case'revini':S.rev={ids:paraRevisar().sort((x,y)=>x.rev.due-y.rev.due).slice(0,30).map(n=>n.id),i:0,show:false,done:0};render();break;
+  case'revshow':S.rev.show=true;render();break;
+  case'revsair':S.rev=null;render();break;
+  case'nota':{const R=S.rev,n=S.notas.find(x=>x.id===R.ids[R.i]),gr=+t.dataset.g,p=prox(n,gr);
+    n.rev={due:dia0(Date.now())+p.int*DAY,int:p.int,ease:p.ease,n:p.n,last:Date.now()};touch(n);
+    if(gr===0)R.ids.push(n.id);
+    const k=hojeISO();S.revlog[k]=(S.revlog[k]||0)+1;R.done++;R.i++;R.show=false;commit();render();window.scrollTo(0,0);break}
+  case'newtema':if(S.view!=='temas')go('temas');$('newtema').innerHTML=formNovoTema();$('tn').focus();break;
+  case'canceltema':$('newtema').innerHTML='';break;
+  case'savetema':{const nm=$('tn').value.trim();if(!nm){toast('Dê um nome ao tema.');return}const m=MODELOS[$('tm').value];const tm={id:'t'+uid(),nome:nm,cor:PAL[S.temas.length%PAL.length],modelo:$('tm').value,grupos:JSON.parse(JSON.stringify(m.grupos)),formatos:[...m.formatos],desc:'',at:Date.now(),up:Date.now()};S.temas=[...S.temas,tm];S.tema=tm.id;S.item='';S.view='tema';commit();render();toast('Tema criado. Ajuste as gavetas em "Editar gavetas".');break}
+  case'opentema':S.tema=id;S.item='';S.build=null;S.view='tema';render();window.scrollTo(0,0);break;
+  case'item':S.item=S.item===v?'':v;render();break;
+  case'edittema':$('edittema').innerHTML=editTemaForm(tema(S.tema));break;
+  case'canceled':$('edittema').innerHTML='';break;
+  case'saveedtema':{const tm=tema(S.tema),gs=[];tm.grupos.forEach((g,i)=>{const nm=$('eg'+i).value.trim(),its=$('ei'+i).value.split('\n').map(x=>x.trim()).filter(Boolean);if(nm||its.length)gs.push({nome:nm||'Gavetas',itens:[...new Set(its)]})});
+    const nn=$('egn').value.trim(),ni=$('ein').value.split('\n').map(x=>x.trim()).filter(Boolean);if(nn||ni.length)gs.push({nome:nn||'Gavetas',itens:[...new Set(ni)]});
+    tm.nome=$('etn').value.trim()||tm.nome;tm.grupos=gs;tm.desc=$('edesc').value.trim();touch(tm);commit();render();toast('Tema atualizado.');break}
+  case'deltema':if(t.dataset.sure){const tid=S.tema;S.temas=S.temas.filter(x=>x.id!==tid);S.dels[tid]=Date.now();S.notas.forEach(n=>{if(inTema(n,tid)){n.dest=n.dest.filter(x=>x!==tid&&!x.startsWith(tid+'|'));touch(n)}});commit();go('temas');toast('Tema apagado. As anotações continuam nos livros.')}else{t.dataset.sure=1;t.textContent='Confirmar: apagar tema'}break;
+  case'ctx':copy(contexto(tema(S.tema)));break;
+  case'build':{const tm=tema(S.tema);S.build={tema:tm.id,sel:[],filtro:S.item||'',fmt:(tm.formatos||['resumo'])[0],foco:'',out:'',busy:false,err:''};render();break}
+  case'closeb':S.build=null;render();break;
+  case'bfil':S.build.filtro=v;render();break;
+  case'bfmt':S.build.fmt=v;render();break;
+  case'prompt':copy(buildPrompt());break;
+  case'gen':gen();break;
+  case'keep':{const B=S.build,txt=($('bout')?$('bout').value:B.out).trim();if(!txt){toast('Escreva ou cole o resultado antes de salvar.');return}const first=(txt.split('\n').find(l=>l.trim())||'Nova criação').replace(/^#+\s*/,'').slice(0,90);S.ideias=[...S.ideias,{id:uid(),tema:B.tema,titulo:first,fmt:B.fmt,texto:txt,fontes:B.sel,at:Date.now(),up:Date.now()}];S.build=null;commit();render();toast('Criação salva.');break}
+  case'copyidea':copy(S.ideias.find(x=>x.id===id).texto);break;
+  case'dlidea':{const x=S.ideias.find(x=>x.id===id);download(fname(x.titulo)+'.md',x.texto);break}
+  case'delidea':if(t.dataset.sure){S.ideias=S.ideias.filter(x=>x.id!==id);S.dels[id]=Date.now();commit();render()}else{t.dataset.sure=1;t.textContent='Confirmar'}break;
+  case'clearq':S.q='';go('hoje');break;
+  case'bkfile':exportBackup();break;
+  case'syncnow':syncTap();break;
+  case'condrive':connectDrive();break;
+  case'pulldrive':NEEDPULL=true;syncTap();break;
+  case'offdrive':if(t.dataset.sure){D.on=false;D.folders={};D.files={};D.hashes={};saveD();TOK=null;localStorage.removeItem('forja_tok');toast('Drive desconectado. Os arquivos continuam no seu Drive.');render()}else{t.dataset.sure=1;t.textContent='Confirmar'}break;
+  case'saveai':AI={on:$('aion').checked,key:$('aikey').value.trim(),model:$('aimodel').value.trim()||'claude-sonnet-5-5'};if(AI.on&&!AI.key){toast('Cole a chave para ligar a IA.');AI.on=false}try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(x){}toast(AI.on?'IA ligada.':'Ajustes salvos. IA desligada.');render();break;
+  case'clearai':AI={on:false,key:'',model:AI.model};try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(x){}toast('Chave apagada.');render();break;
+  case'mdall':download('A Forja - conceitos.md',mdConceitos());break;
+  }
+}
+
+/* ---------- IA opcional, contexto e textos ---------- */
+function linhaNota(n){const b=livro(n.livro);return `[${tipoN(n.tipo)}] ${n.termo?n.termo+': ':''}${n.simples||n.texto||''}${n.exemplo?' Exemplo: '+n.exemplo:''}${n.coment?' ('+n.coment+')':''} | Fonte: ${b?b.t+(b.a?' ('+b.a+')':''):'?'}${n.pag?', p. '+n.pag:''}${b&&b.s?' · selo '+b.s:''}`}
+function contexto(t){const N=S.notas.filter(n=>inTema(n,t.id));
+  return `CONTEXTO DO MEU TEMA: ${t.nome}\n${t.desc||''}\nGavetas: ${t.grupos.map(g=>g.nome+': '+g.itens.join(', ')).join(' | ')}\n\nMINHAS ANOTAÇÕES (${N.length})\n${N.map(n=>'- '+linhaNota(n)+(itensDe(n,t.id).length?' | '+itensDe(n,t.id).join(', '):'')).join('\n')||'- nenhuma ainda'}\n\nUse este contexto para me ajudar a entender, conectar e aplicar essas ideias.`}
+function buildPrompt(){const B=S.build,t=tema(B.tema),f=FORMATOS[B.fmt];
+  const items=B.sel.map(id=>S.notas.find(n=>n.id===id)).filter(Boolean).map((n,i)=>`${i+1}. ${linhaNota(n)}${itensDe(n,t.id).length?' | '+itensDe(n,t.id).join(', '):''}`);
+  return `Você me ajuda a criar material autoral a partir das minhas anotações de leitura.\nTema: ${t.nome}. ${t.desc||''}\n\nMonte: ${f[0]} (${f[1]}), em português do Brasil, combinando as anotações abaixo numa síntese própria, sem imitar os autores e sem copiar trechos dos livros.${B.foco?'\nFoco ou público: '+B.foco:''}\n\nRegras: comece com um título; organize em partes com subtítulos; explique cada conceito de forma simples e com um exemplo prático; cite a fonte de cada ideia pelo nome do livro${t.selo?'; trate selo verde como evidência forte, amarelo como estudo ou caso e branco como experiência do autor, sem exagerar a força das provas':''}; use termos em português no lugar de jargões em inglês; termine com um exercício ou próximo passo.\n\nAnotações:\n${items.join('\n')}`}
+async function gen(){const B=S.build;B.busy=true;B.err='';render();
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.model||'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:buildPrompt()}]})});
+    const j=await r.json();if(!r.ok)throw new Error(r.status===401?'Chave de API inválida. Confira em Ajustes.':r.status===429?'Limite de uso atingido. Espere um pouco.':(j&&j.error&&j.error.message)||('Erro '+r.status));
+    B.out=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
+  }catch(e){B.err=navigator.onLine===false?'Sem internet. A IA precisa de conexão; o resto do app funciona offline.':'Não foi possível gerar: '+(e.message||'erro')}
+  B.busy=false;render()}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch(e){toast('Não foi possível copiar.')}}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/markdown'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const fname=s=>String(s).replace(/[\/\\:*?"<>|#]/g,'').replace(/\s+/g,' ').trim().slice(0,80)||'Sem título';
+const pnum=p=>{const n=parseInt(p,10);return isNaN(n)?1e9:n};
+function mdNota(n,showBook){const b=livro(n.livro),h=`### ${n.tipo==='conceito'?(n.termo||'Conceito'):tipoN(n.tipo)}${n.pag?' · p. '+n.pag:''}${showBook&&b?' · '+b.t:''}\n\n`;
+  const L=[];if(n.tipo==='conceito'){L.push(n.simples||'');if(n.exemplo)L.push('Exemplo: '+n.exemplo);if(n.liga)L.push('Liga com: '+n.liga)}else if(n.tipo==='acao'){L.push(n.texto);L.push('Situação: '+stN(n.status));if(n.quando)L.push('Quando: '+n.quando);if(n.resultado)L.push('Resultado: '+n.resultado)}else{L.push(n.tipo==='citacao'?'> '+n.texto:n.texto);if(n.coment)L.push('Por que importa: '+n.coment)}
+  const it=S.temas.flatMap(t=>inTema(n,t.id)?[t.nome+(itensDe(n,t.id).length?' ('+itensDe(n,t.id).join(', ')+')':'')]:[]);
+  if(it.length)L.push('Temas: '+it.join('; '));if((n.tags||[]).length)L.push('Palavras-chave: '+n.tags.map(x=>'#'+x.replace(/\s+/g,'-')).join(' '));return h+L.join('\n\n')+'\n'}
+function mdLivro(b){const N=notasLivro(b.id).sort((x,y)=>pnum(x.pag)-pnum(y.pag)||x.at-y.at);
+  return `# ${b.t}\n\nAutor: ${b.a||'—'}\nAssunto: ${b.e||'—'}\n${b.s?'Selo de evidência: '+b.s+'\n':''}Situação: ${b.status==='lido'?'lido':b.status==='lendo'?'lendo':'quero ler'}${b.obj?'\nPara que estou lendo: '+b.obj:''}\n\n${(b.perguntas||[]).length?'## Perguntas\n\n'+b.perguntas.map(p=>`- **${p.q}**${p.r?'\n  '+p.r:''}`).join('\n')+'\n\n':''}## Anotações (${N.length})\n\n`+N.map(n=>mdNota(n,false)).join('\n')}
+function mdTema(t){const N=S.notas.filter(n=>inTema(n,t.id));let o=`# ${t.nome}\n\n${t.desc||''}\n\n${N.length} anotações.\n\n`;
+  for(const g of t.grupos){o+=`## ${g.nome}\n\n`;for(const it of g.itens){const L=N.filter(n=>itensDe(n,t.id).includes(it));if(!L.length)continue;o+=`### ${it}\n\n`+L.map(n=>mdNota(n,true).replace(/^### /,'#### ')).join('\n')+'\n'}}
+  const sem=N.filter(n=>!itensDe(n,t.id).length);if(sem.length)o+=`## Sem gaveta\n\n`+sem.map(n=>mdNota(n,true)).join('\n');return o}
+function mdConceitos(){const C=S.notas.filter(n=>n.tipo==='conceito').sort((a,b)=>(a.termo||'').localeCompare(b.termo||'','pt'));return `# Meus conceitos\n\nGlossário com as minhas palavras (${C.length}).\n\n`+C.map(n=>mdNota(n,true)).join('\n')}
+function mdFiles(){const out={};
+  for(const b of S.livros)if(notasLivro(b.id).length)out['Livros/'+fname(b.t)+'.md']=mdLivro(b);
+  for(const t of S.temas)out['Temas/'+fname(t.nome)+'.md']=mdTema(t);
+  const seen={};for(const x of S.ideias){let n=fname(x.titulo);if(seen[n])n+=' '+(++seen[n]);else seen[n]=1;out['Criações/'+n+'.md']=x.texto}
+  if(S.notas.some(n=>n.tipo==='conceito'))out['Conceitos.md']=mdConceitos();
+  const A=S.notas.filter(n=>n.tipo==='acao');if(A.length)out['Ações.md']=`# Ações\n\n`+ST.map(([k,l])=>{const L=A.filter(n=>(n.status||'fazer')===k);return L.length?`## ${l}\n\n`+L.map(n=>mdNota(n,true)).join('\n'):''}).join('\n');
+  return out}
+
+/* ---------- backup em arquivo ---------- */
+async function exportBackup(){
+  const name='A Forja - backup '+hojeISO()+'.json',txt=backupJSON(),file=new File([txt],name,{type:'application/json'});
+  const mark=()=>{try{localStorage.setItem('forja_lastbk',String(Date.now()))}catch(e){}render()};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});mark();return}catch(e){if(e.name==='AbortError')return}}
+  download(name,txt,'application/json');mark();
+}
+async function restoreFile(file){
+  try{const j=JSON.parse(await file.text());
+    if(!j||!(Array.isArray(j.notas)||Array.isArray(j.insights))){toast('Este arquivo não é um backup da Forja nem do Arquivo do Sábio.');return}
+    const antes=S.notas.length+S.livros.length+S.ideias.length+S.temas.length;mergeData(j);markDirty();
+    const n=Math.max(0,S.notas.length+S.livros.length+S.ideias.length+S.temas.length-antes);render();toast(n?n+' itens restaurados.':'Nada novo: tudo já estava aqui.');
+  }catch(e){toast('Não consegui ler o arquivo de backup.')}}
+function vAjustes(){const lb=+localStorage.getItem('forja_lastbk')||0;
+  return `<h2 style="font-family:Georgia,serif;margin-bottom:12px">Ajustes</h2>
+  ${driveBox()}
+  <div class="card" style="border-left-color:var(--line)"><b>Backup em arquivo</b><p class="mut">${lb?'Último: '+new Date(lb).toLocaleString('pt-BR'):'Uma segunda garantia: gere o arquivo e guarde onde quiser.'} Também restaura backups do Arquivo do Sábio.</p>
+  <div class="row"><button class="btn pri" data-a="bkfile">Exportar backup</button><label class="btn" style="display:inline-flex;align-items:center;margin:0;font-size:15px">Restaurar arquivo<input type="file" id="rest" accept=".json,application/json" style="display:none"></label><button class="btn ghost" data-a="mdall">Baixar meus conceitos (.md)</button></div></div>
+  <div class="card" style="border-left-color:var(--gold)"><b>Inteligência artificial (opcional)</b><p class="mut">Desligada por padrão. Tudo funciona sem IA e sem internet. Se quiser, cole sua chave da API da Anthropic (console.anthropic.com). Ela fica só neste aparelho e só é usada quando você toca em "Gerar com IA".</p>
+  <label class="row" style="gap:10px"><input type="checkbox" id="aion" ${AI.on?'checked':''} style="width:22px;height:22px;accent-color:var(--gold)"> Ligar IA</label>
+  <label for="aikey">Chave da API</label><input class="f" id="aikey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${esc(AI.key)}">
+  <label for="aimodel">Modelo</label><input class="f" id="aimodel" value="${esc(AI.model)}">
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveai">Salvar</button><button class="btn ghost" data-a="clearai">Apagar chave</button></div></div>
+  ${tecnicas(false)}`}
+
+/* ===== Google Drive: backup automático, sincronização e arquivos .md ===== */
+const DK='forja_drive';
+let D={client:'',auto:true,on:false,folders:{},files:{},hashes:{}};try{D=Object.assign(D,JSON.parse(localStorage.getItem(DK)||'{}'))}catch(e){}
+let TOK=null;try{TOK=JSON.parse(localStorage.getItem('forja_tok')||'null')}catch(e){}
+let DIRTY=localStorage.getItem('forja_dirty')==='1',SYNCING=false,LASTSYNC=+localStorage.getItem('forja_lastsync')||0,SYNCERR='',tokenClient=null,tokWait=null,syncTimer=null;
+const saveD=()=>{try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}};
+const tokOk=()=>TOK&&TOK.exp>Date.now()+60000;
+function markDirty(delay){DIRTY=true;try{localStorage.setItem('forja_dirty','1')}catch(e){}setSync();schedule(delay)}
+function schedule(delay){if(!D.on||!D.auto)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncDrive(false),delay||8000)}
+function syncState(){
+  if(!D.on)return['off','Conectar Google Drive'];
+  if(SYNCING)return['sync','Sincronizando…'];
+  if(!navigator.onLine)return['wait',DIRTY?'Sem internet · salvo no aparelho':'Sem internet'];
+  if(SYNCERR)return['err',SYNCERR];
+  if(!tokOk())return['auth','Toque para sincronizar'];
+  if(DIRTY)return['wait','Pendente de envio'];
+  return['ok','Sincronizado'+(LASTSYNC?' '+new Date(LASTSYNC).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')];
+}
+function syncChip(){const[k,t]=syncState();return `<button class="sync s-${k}" id="syncchip" data-a="syncnow" aria-live="polite">${k==='ok'?'✓ ':k==='wait'?'⏳ ':k==='err'||k==='auth'?'⚠ ':''}${esc(t)}</button>`}
+function setSync(){const c=$('syncchip');if(c)c.outerHTML=syncChip()}
+/* login Google (só carrega quando o Drive está configurado) */
+function loadGIS(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();if(!navigator.onLine)return no(new Error('offline'));let s=document.querySelector('script[data-gis]');if(!s){s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.dataset.gis=1;document.head.append(s)}s.addEventListener('load',()=>ok());s.addEventListener('error',()=>no(new Error('gis')))})}
+async function prepGIS(){if(!D.client)return;try{await loadGIS();if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:D.client,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r&&r.access_token){TOK={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};try{localStorage.setItem('forja_tok',JSON.stringify(TOK))}catch(e){}tokWait&&tokWait.ok()}else tokWait&&tokWait.no(new Error((r&&r.error)||'auth'));tokWait=null},error_callback:er=>{tokWait&&tokWait.no(new Error(er&&er.type||'popup'));tokWait=null}})}catch(e){}}
+/* precisa ser chamado direto do toque do usuário, por causa do pop-up do Google */
+function askToken(first){
+  if(!tokenClient){prepGIS();toast(navigator.onLine?'Preparando o login do Google… toque de novo em 2 segundos.':'Sem internet agora.');return null}
+  const p=new Promise((ok,no)=>{tokWait={ok,no}});
+  tokenClient.requestAccessToken({prompt:first?'consent':''});
+  return p;
+}
+async function gapi(path,opt={},raw){
+  const r=await fetch(path.startsWith('http')?path:'https://www.googleapis.com/drive/v3/'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+TOK.t},opt.headers||{})}));
+  if(r.status===401){TOK=null;localStorage.removeItem('forja_tok');throw new Error('auth')}
+  if(!r.ok)throw new Error('drive '+r.status);
+  return raw?r.text():r.json();
+}
+const qs=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function findOne(name,parent,folder){
+  const q=`name='${qs(name)}' and '${parent}' in parents and trashed=false`+(folder?" and mimeType='application/vnd.google-apps.folder'":'');
+  const j=await gapi('files?spaces=drive&pageSize=10&fields=files(id,name)&q='+encodeURIComponent(q));
+  return j.files&&j.files[0]?j.files[0].id:null;
+}
+async function folder(name,parent){
+  const key=parent+'/'+name;
+  if(D.folders[key]){try{await gapi('files/'+D.folders[key]+'?fields=id,trashed').then(j=>{if(j.trashed)throw 0});return D.folders[key]}catch(e){if(e.message==='auth')throw e;delete D.folders[key]}}
+  let id=await findOne(name,parent,true);
+  if(!id)id=(await gapi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id;
+  D.folders[key]=id;saveD();return id;
+}
+async function putFile(parent,name,text,mime){
+  const key=parent+'/'+name;let id=D.files[key];
+  if(id){try{await gapi('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media&fields=id',{method:'PATCH',headers:{'Content-Type':mime},body:text});return id}catch(e){if(e.message==='auth')throw e;delete D.files[key];id=null}}
+  id=await findOne(name,parent,false);
+  if(id){await gapi('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media&fields=id',{method:'PATCH',headers:{'Content-Type':mime},body:text})}
+  else{const b='arq'+uid(),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[parent],mimeType:mime})}\r\n--${b}\r\nContent-Type: ${mime}; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
+    id=(await gapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).id}
+  D.files[key]=id;saveD();return id;
+}
+async function trashFile(key){const id=D.files[key];if(!id)return;try{await gapi('files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.message==='auth')throw e}delete D.files[key];delete D.hashes[key];saveD()}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length};
+let NEEDPULL=true;
+async function syncDrive(manual){
+  if(!D.on||SYNCING)return;
+  if(!navigator.onLine){setSync();if(manual)toast('Sem internet. Está tudo salvo no aparelho e sobe quando a conexão voltar.');return}
+  if(!tokOk()){setSync();return}
+  SYNCING=true;SYNCERR='';setSync();
+  try{
+    const root=await folder('A Forja','root'),bk=await folder('backup',root);
+    if(NEEDPULL||manual){const id=D.files[bk+'/forja-backup.json']||await findOne('forja-backup.json',bk,false);
+      if(id){D.files[bk+'/forja-backup.json']=id;try{const j=JSON.parse(await gapi('files/'+id+'?alt=media',{},true));if(j&&Array.isArray(j.notas))mergeData(j)}catch(e){if(e.message==='auth')throw e}}
+      NEEDPULL=false}
+    DIRTY=false;try{localStorage.setItem('forja_dirty','0')}catch(e){}
+    await putFile(bk,'forja-backup.json',backupJSON(),'application/json');
+    const md=mdFiles(),sub={};
+    const loc=async p=>{const i=p.indexOf('/');if(i<0)return[root,p];const dir=p.slice(0,i);sub[dir]=sub[dir]||await folder(dir,root);return[sub[dir],p.slice(i+1)]};
+    const keep=new Set();
+    for(const[path,text]of Object.entries(md)){const[par,name]=await loc(path);const key=par+'/'+name;keep.add(key);const h=hash(text);if(D.hashes[key]===h&&D.files[key])continue;await putFile(par,name,text,'text/markdown');D.hashes[key]=h;saveD()}
+        for(const key of Object.keys(D.hashes))if(!keep.has(key))await trashFile(key);
+    LASTSYNC=Date.now();try{localStorage.setItem('forja_lastsync',String(LASTSYNC))}catch(e){}
+    try{localStorage.setItem('forja_lastbk',String(LASTSYNC))}catch(e){}
+    if(manual)toast('Backup salvo no Google Drive.');
+  }catch(e){
+    DIRTY=true;try{localStorage.setItem('forja_dirty','1')}catch(x){}
+    SYNCERR=e.message==='auth'?'':!navigator.onLine?'':'Erro no Drive · toque para tentar';
+    if(manual&&e.message!=='auth')toast('Não consegui falar com o Drive agora. Seus dados continuam salvos no aparelho.');
+  }finally{SYNCING=false;soft();setSync()}
+}
+/* toque no aviso de sincronização ou em "Fazer backup agora" */
+async function syncTap(){
+  if(!D.on){go('ajustes');return}
+  if(!navigator.onLine){toast('Sem internet. Está tudo salvo no aparelho e sobe quando a conexão voltar.');return}
+  if(!tokOk()){const p=askToken(false);if(!p)return;try{await p}catch(e){toast('Login do Google cancelado.');return}NEEDPULL=true}
+  syncDrive(true);
+}
+async function connectDrive(){
+  const cid=($('gcid')&&$('gcid').value.trim())||D.client;
+  if(!/\.apps\.googleusercontent\.com$/.test(cid)){toast('Cole o Client ID do Google (termina em .apps.googleusercontent.com).');return}
+  if(cid!==D.client){D.client=cid;tokenClient=null;saveD()}
+  if(!tokenClient){await prepGIS();toast(tokenClient?'Pronto. Toque em "Conectar" de novo.':'Não consegui abrir o login do Google. Confira a internet.');render();return}
+  const p=askToken(true);if(!p)return;
+  try{await p}catch(e){toast('Login do Google cancelado.');return}
+  D.on=true;saveD();NEEDPULL=true;render();await syncDrive(true);
+}
+function driveBox(){
+  return `<div class="card" style="border-left-color:#7d8f5a"><b>Google Drive</b>
+  <p class="mut">${D.on?'Conectado. Tudo o que você salva vai para a pasta "A Forja" no seu Drive: o backup (.json) para restaurar e arquivos .md por livro, por tema, conceitos, ações e criações. Ao abrir o app, ele puxa a versão mais nova.':'Conecte uma vez com sua conta Google. O app passa a salvar sozinho no seu Drive e você abre a mesma coisa no celular e no computador. Antes, siga o guia "COMO CONFIGURAR" para criar o Client ID gratuito. Se já tinha um no Arquivo do Sábio, ele já está preenchido.'}</p>
+  <label for="gcid">Client ID do Google</label><input class="f" id="gcid" autocomplete="off" spellcheck="false" placeholder="123...apps.googleusercontent.com" value="${esc(D.client)}">
+  ${D.on?`<label class="row" style="gap:10px;font-weight:600;margin-top:12px"><input type="checkbox" id="gauto" data-a="gauto" ${D.auto?'checked':''} style="width:22px;height:22px;accent-color:var(--gold)"> Backup automático a cada alteração</label>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="syncnow">Fazer backup agora</button><button class="btn" data-a="pulldrive">Restaurar do Drive</button><button class="btn ghost" data-a="offdrive">Desconectar</button></div>
+  <p class="mut" style="margin-top:10px">${LASTSYNC?'Última sincronização: '+new Date(LASTSYNC).toLocaleString('pt-BR'):'Ainda não sincronizou.'} O Google pede um toque para renovar o acesso mais ou menos a cada hora: quando aparecer "Toque para sincronizar", é só tocar.</p>`
+  :`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="condrive">Conectar Google Drive</button></div>`}</div>`;
+}
+window.addEventListener('online',()=>{setSync();if(DIRTY||NEEDPULL)schedule(1500)});
+window.addEventListener('offline',setSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D.on){NEEDPULL=true;setSync();if(tokOk())schedule(800)}else if(document.visibilityState==='hidden'&&D.on&&DIRTY&&tokOk()){clearTimeout(syncTimer);syncDrive(false)}});
+setInterval(setSync,60000);
+
+for(const el of [$('tabs'),$('side'),$('main'),$('right')]){el.addEventListener('click',onClick);el.addEventListener('input',onInput);el.addEventListener('change',onChange)}
+load();render();
+if(D.on&&D.client)prepGIS().then(()=>{if(tokOk())syncDrive(false);else setSync()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
